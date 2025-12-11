@@ -1,0 +1,153 @@
+import { useState } from 'react';
+import { motion } from 'motion/react';
+import { useQuery } from '@tanstack/react-query';
+import { Calendar, Filter, Grid, List } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ClassCard } from '@/components/cards';
+import { PageHeader, EmptyState } from '@/components/common';
+import { classesService } from '@/api';
+import { useBatchStore } from '@/store';
+import type { Class, ClassFilters } from '@/types';
+
+type ViewMode = 'grid' | 'list';
+type TabValue = 'all' | 'upcoming' | 'completed';
+
+const ClassesPage = () => {
+  const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [activeTab, setActiveTab] = useState<TabValue>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  
+  const { selectedBatchId } = useBatchStore();
+
+  const filters: ClassFilters = {
+    Status: activeTab === 'all' ? undefined : activeTab === 'upcoming' ? 'UPCOMING' : 'COMPLETED',
+    batchId: selectedBatchId || undefined,
+    page: 1,
+    pageSize: 20,
+  };
+
+  const { data: classes, isLoading, error } = useQuery({
+    queryKey: ['classes', filters, selectedBatchId],
+    queryFn: async () => {
+      const response = await classesService.getClasses(filters);
+      return response.data || [];
+    },
+  });
+
+  const filteredClasses = classes?.filter((classItem: Class) =>
+    classItem.title.toLowerCase().includes(searchQuery.toLowerCase())
+  ) || [];
+
+  console.log('Classes Data:', classes);
+  console.log('Filtered Classes:', filteredClasses);
+  console.log('Query Error:', error);
+
+  return (
+    <div className="space-y-6 mt-20">
+      <PageHeader 
+        title="My Classes"
+        description="View and manage your enrolled classes"
+      />
+
+      {/* Filters and View Toggle */}
+      <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabValue)}>
+          <TabsList>
+            <TabsTrigger value="all">All Classes</TabsTrigger>
+            <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
+            <TabsTrigger value="completed">Completed</TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+
+
+        <div className="flex gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-none">
+            <Input
+              placeholder="Search classes..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 sm:w-64"
+            />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          </div>
+          <div className="flex border rounded-md">
+            <Button
+              variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
+              size="icon"
+              onClick={() => setViewMode('grid')}
+            >
+              <Grid className="h-4 w-4" />
+            </Button>
+            <Button
+              variant={viewMode === 'list' ? 'secondary' : 'ghost'}
+              size="icon"
+              onClick={() => setViewMode('list')}
+            >
+              <List className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Classes Grid/List */}
+      {isLoading ? (
+        <div className={viewMode === 'grid' 
+          ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3' 
+          : 'space-y-4'
+        }>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="rounded-lg border p-4">
+              <Skeleton className="h-40 w-full rounded-md mb-4" />
+              <Skeleton className="h-4 w-3/4 mb-2" />
+              <Skeleton className="h-3 w-1/2" />
+            </div>
+          ))}
+        </div>
+      ) : filteredClasses.length > 0 ? (
+        <motion.div 
+          className={viewMode === 'grid' 
+            ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3' 
+            : 'space-y-4'
+          }
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+        >
+          {filteredClasses.map((classItem: Class, index: number) => (
+            <motion.div
+              key={classItem.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+            >
+              <ClassCard 
+                classData={classItem} 
+                variant={viewMode === 'list' ? 'horizontal' : 'default'}
+              />
+            </motion.div>
+          ))}
+        </motion.div>
+      ) : (
+        <EmptyState
+          icon={<Calendar className="h-8 w-8" />}
+          title="No classes found"
+          description={
+            searchQuery 
+              ? "Try adjusting your search query" 
+              : "You haven't enrolled in any classes yet"
+          }
+          action={
+            searchQuery 
+              ? { label: 'Clear search', onClick: () => setSearchQuery('') }
+              : undefined
+          }
+        />
+      )}
+    </div>
+  );
+};
+
+export default ClassesPage;
