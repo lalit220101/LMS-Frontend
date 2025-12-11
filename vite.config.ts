@@ -15,9 +15,9 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'https://localhost:8008',
+        target: 'https://lmsapi.acceleratorx.org',
         changeOrigin: true,
-        secure: false, // Accept self-signed certificates
+        secure: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },
