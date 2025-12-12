@@ -52,6 +52,16 @@ export interface ResourceFilters {
   Active?: boolean;
   page?: number;
   pagesize?: number;
+  sortBy?: 'createdAt' | 'title';
+  sortOrder?: 'asc' | 'desc';
+}
+
+export interface PaginatedResources {
+  data: Resource[];
+  totalRows: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 }
 
 // Transform functions
@@ -99,7 +109,49 @@ export const resourcesService = {
     return Array.isArray(data) ? data.map(transformRecording) : [];
   },
 
-  // GET /Organisation/ClassNotes/{batchId}?Active=true&page=1&pagesize=10
+  // GET /Organisation/ClassRecordings/{batchId} with pagination info
+  async getRecordingsPaginated(filters: ResourceFilters): Promise<PaginatedResources> {
+    const page = filters.page ?? 1;
+    const pageSize = filters.pagesize ?? 10;
+    
+    const response = await apiClient.get(`${API_ENDPOINTS.ORGANISATION.RECORDINGS}/${filters.BatchId}`, {
+      params: {
+        Active: filters.Active ?? true,
+        page,
+        pagesize: pageSize,
+      },
+    });
+
+    // Get total rows from header
+    const totalRows = parseInt(response.headers?.['x-total-rows'] || '0', 10);
+    
+    // Backend sometimes returns { data: [...] } or [...] directly
+    const rawData = response.data?.data || response.data || [];
+    const data = Array.isArray(rawData) ? rawData.map(transformRecording) : [];
+    
+    // Sort data on frontend if sortBy is provided
+    if (filters.sortBy) {
+      data.sort((a, b) => {
+        const aVal = filters.sortBy === 'createdAt' ? new Date(a.createdAt).getTime() : a.title.toLowerCase();
+        const bVal = filters.sortBy === 'createdAt' ? new Date(b.createdAt).getTime() : b.title.toLowerCase();
+        
+        if (filters.sortOrder === 'desc') {
+          return aVal > bVal ? -1 : aVal < bVal ? 1 : 0;
+        }
+        return aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
+      });
+    }
+
+    return {
+      data,
+      totalRows,
+      page,
+      pageSize,
+      totalPages: Math.ceil(totalRows / pageSize) || 1,
+    };
+  },
+
+  // GET /Organisation/ClassNotes/:BatchId - with query params for filtering
   async getNotes(filters: ResourceFilters): Promise<Resource[]> {
     const response = await apiClient.get(`${API_ENDPOINTS.ORGANISATION.NOTES}/${filters.BatchId}`, {
       params: {
@@ -111,6 +163,48 @@ export const resourcesService = {
 
     const data = response.data?.data || response.data || [];
     return Array.isArray(data) ? data.map(transformNote) : [];
+  },
+
+  // GET /Organisation/ClassNotes/:BatchId - with pagination info
+  async getNotesPaginated(filters: ResourceFilters): Promise<PaginatedResources> {
+    const page = filters.page ?? 1;
+    const pageSize = filters.pagesize ?? 10;
+    
+    const response = await apiClient.get(`${API_ENDPOINTS.ORGANISATION.NOTES}/${filters.BatchId}`, {
+      params: {
+        Active: filters.Active ?? true,
+        page,
+        pagesize: pageSize,
+      },
+    });
+
+    // Get total rows from header
+    const totalRows = parseInt(response.headers?.['x-total-rows'] || '0', 10);
+    
+    // Backend sometimes returns { data: [...] } or [...] directly
+    const rawData = response.data?.data || response.data || [];
+    const data = Array.isArray(rawData) ? rawData.map(transformNote) : [];
+    
+    // Sort data on frontend if sortBy is provided
+    if (filters.sortBy) {
+      data.sort((a, b) => {
+        const aVal = filters.sortBy === 'createdAt' ? new Date(a.createdAt).getTime() : a.title.toLowerCase();
+        const bVal = filters.sortBy === 'createdAt' ? new Date(b.createdAt).getTime() : b.title.toLowerCase();
+        
+        if (filters.sortOrder === 'desc') {
+          return aVal > bVal ? -1 : aVal < bVal ? 1 : 0;
+        }
+        return aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
+      });
+    }
+
+    return {
+      data,
+      totalRows,
+      page,
+      pageSize,
+      totalPages: Math.ceil(totalRows / pageSize) || 1,
+    };
   },
 
   // Get all resources (both recordings and notes)
