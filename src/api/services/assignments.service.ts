@@ -64,6 +64,40 @@ export const assignmentsService = {
     return response.data.map(transformAssignmentData);
   },
 
+  // Paginated version - uses backend sorting and pagination
+  async getAssignmentsPaginated(
+    page: number = 1,
+    pageSize: number = 10,
+    filters?: AssignmentFilters & { 
+      sortBy?: 'title' | 'createdAt' | 'dueDate';
+      sortOrder?: 'asc' | 'desc';
+    }
+  ): Promise<{ data: Assignment[]; total: number }> {
+    const custId = getCustId();
+    
+    // Transform frontend filters to backend format
+    const backendFilters: Record<string, unknown> = {
+      page,
+      pagesize: pageSize,
+      ...(filters?.batchId && { BatchId: filters.batchId }),
+      ...(filters?.status && { Status: filters.status.toUpperCase() }),
+      ...(filters?.sortBy && { sortBy: filters.sortBy }),
+      ...(filters?.sortOrder && { sortOrder: filters.sortOrder }),
+    };
+    
+    const response = await apiClient.get(API_ENDPOINTS.ASSIGNMENTS.LIST(custId), { 
+      params: backendFilters 
+    });
+    
+    const totalRows = response.headers['x-total-rows'];
+    const total = totalRows ? parseInt(totalRows, 10) : response.data.length;
+    
+    return {
+      data: response.data.map(transformAssignmentData),
+      total,
+    };
+  },
+
   async getAssignmentDetails(id: string | number): Promise<Assignment> {
     const custId = getCustId();
     const response = await apiClient.get(API_ENDPOINTS.ASSIGNMENTS.DETAILS(custId, id));

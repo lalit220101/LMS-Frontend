@@ -119,6 +119,11 @@ export const resourcesService = {
         Active: filters.Active ?? true,
         page,
         pagesize: pageSize,
+        // Send sort params to backend
+        ...(filters.sortBy && {
+          sortBy: filters.sortBy === 'createdAt' ? 'createdAt' : 'title',
+          sortOrder: filters.sortOrder ?? 'desc',
+        }),
       },
     });
 
@@ -128,19 +133,6 @@ export const resourcesService = {
     // Backend sometimes returns { data: [...] } or [...] directly
     const rawData = response.data?.data || response.data || [];
     const data = Array.isArray(rawData) ? rawData.map(transformRecording) : [];
-    
-    // Sort data on frontend if sortBy is provided
-    if (filters.sortBy) {
-      data.sort((a, b) => {
-        const aVal = filters.sortBy === 'createdAt' ? new Date(a.createdAt).getTime() : a.title.toLowerCase();
-        const bVal = filters.sortBy === 'createdAt' ? new Date(b.createdAt).getTime() : b.title.toLowerCase();
-        
-        if (filters.sortOrder === 'desc') {
-          return aVal > bVal ? -1 : aVal < bVal ? 1 : 0;
-        }
-        return aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
-      });
-    }
 
     return {
       data,
@@ -151,10 +143,11 @@ export const resourcesService = {
     };
   },
 
-  // GET /Organisation/ClassNotes/:BatchId - with query params for filtering
+  // GET /Organisation/ClassNotes/?BatchId=xxx&Active=true&page=1&pagesize=10
   async getNotes(filters: ResourceFilters): Promise<Resource[]> {
-    const response = await apiClient.get(`${API_ENDPOINTS.ORGANISATION.NOTES}/${filters.BatchId}`, {
+    const response = await apiClient.get(API_ENDPOINTS.ORGANISATION.NOTES, {
       params: {
+        BatchId: filters.BatchId,
         Active: filters.Active ?? true,
         page: filters.page ?? 1,
         pagesize: filters.pagesize ?? 10,
@@ -165,16 +158,22 @@ export const resourcesService = {
     return Array.isArray(data) ? data.map(transformNote) : [];
   },
 
-  // GET /Organisation/ClassNotes/:BatchId - with pagination info
+  // GET /Organisation/ClassNotes/?BatchId=xxx&Active=true&page=1&pagesize=10 - with pagination info
   async getNotesPaginated(filters: ResourceFilters): Promise<PaginatedResources> {
     const page = filters.page ?? 1;
     const pageSize = filters.pagesize ?? 10;
     
-    const response = await apiClient.get(`${API_ENDPOINTS.ORGANISATION.NOTES}/${filters.BatchId}`, {
+    const response = await apiClient.get(API_ENDPOINTS.ORGANISATION.NOTES, {
       params: {
+        BatchId: filters.BatchId,
         Active: filters.Active ?? true,
         page,
         pagesize: pageSize,
+        // Send sort params to backend
+        ...(filters.sortBy && {
+          sortBy: filters.sortBy === 'createdAt' ? 'createdAt' : 'title',
+          sortOrder: filters.sortOrder ?? 'desc',
+        }),
       },
     });
 
@@ -184,19 +183,6 @@ export const resourcesService = {
     // Backend sometimes returns { data: [...] } or [...] directly
     const rawData = response.data?.data || response.data || [];
     const data = Array.isArray(rawData) ? rawData.map(transformNote) : [];
-    
-    // Sort data on frontend if sortBy is provided
-    if (filters.sortBy) {
-      data.sort((a, b) => {
-        const aVal = filters.sortBy === 'createdAt' ? new Date(a.createdAt).getTime() : a.title.toLowerCase();
-        const bVal = filters.sortBy === 'createdAt' ? new Date(b.createdAt).getTime() : b.title.toLowerCase();
-        
-        if (filters.sortOrder === 'desc') {
-          return aVal > bVal ? -1 : aVal < bVal ? 1 : 0;
-        }
-        return aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
-      });
-    }
 
     return {
       data,

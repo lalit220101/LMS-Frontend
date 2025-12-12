@@ -106,6 +106,41 @@ export const classesService = {
     };
   },
 
+  // Paginated version with backend sorting support
+  async getClassesPaginated(
+    page: number = 1,
+    pageSize: number = 10,
+    filters?: ClassFilters & {
+      sortBy?: 'title' | 'createdAt' | 'startDate';
+      sortOrder?: 'asc' | 'desc';
+    }
+  ): Promise<{ data: Class[]; total: number }> {
+    const custId = getCustId();
+    
+    // Build query parameters with sorting
+    const queryParams = new URLSearchParams();
+    queryParams.set('page', page.toString());
+    queryParams.set('pagesize', pageSize.toString());
+    
+    if (filters?.Status) queryParams.set('Status', filters.Status);
+    if (filters?.Deleted !== undefined) queryParams.set('Deleted', filters.Deleted.toString());
+    if (filters?.batchId) queryParams.set('BatchId', filters.batchId);
+    if (filters?.sortBy) queryParams.set('sortBy', filters.sortBy);
+    if (filters?.sortOrder) queryParams.set('sortOrder', filters.sortOrder);
+    
+    const url = `${API_ENDPOINTS.CLASSES.LIST(custId)}?${queryParams.toString()}`;
+    
+    const response = await apiClient.get(url);
+    
+    const totalRows = response.headers['x-total-rows'];
+    const total = totalRows ? parseInt(totalRows, 10) : response.data.data?.length || 0;
+    
+    return {
+      data: (response.data.data || []).map(transformClassData),
+      total,
+    };
+  },
+
   async getClassDetails(id: string | number): Promise<ApiResponse<ClassDetails>> {
     // Since there's no separate details endpoint, fetch from the list and filter by ID
     const custId = getCustId();

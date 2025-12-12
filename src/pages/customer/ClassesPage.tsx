@@ -1,49 +1,82 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, Filter, Grid, List } from 'lucide-react';
+import { Calendar, Filter, Grid, List, ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PaginationControls } from '@/components/ui/pagination';
 import { ClassCard } from '@/components/cards';
 import { PageHeader, EmptyState } from '@/components/common';
 import { classesService } from '@/api';
 import { useBatchStore } from '@/store';
 import type { Class, ClassFilters } from '@/types';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 type ViewMode = 'grid' | 'list';
 type TabValue = 'all' | 'upcoming' | 'completed';
+type SortOption = 'title' | 'createdAt' | 'startDate';
 
 const ClassesPage = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [activeTab, setActiveTab] = useState<TabValue>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [sortBy, setSortBy] = useState<SortOption>('startDate');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  const pageSize = 10;
   
   const { selectedBatchId } = useBatchStore();
 
-  const filters: ClassFilters = {
+  const filters: ClassFilters & { sortBy?: SortOption; sortOrder?: 'asc' | 'desc' } = {
     Status: activeTab === 'all' ? undefined : activeTab === 'upcoming' ? 'UPCOMING' : 'COMPLETED',
     batchId: selectedBatchId || undefined,
-    page: 1,
-    pageSize: 20,
+    sortBy,
+    sortOrder,
   };
 
-  const { data: classes, isLoading, error } = useQuery({
-    queryKey: ['classes', filters, selectedBatchId],
+  const { data, isLoading } = useQuery({
+    queryKey: ['classes', selectedBatchId, currentPage, sortBy, sortOrder, filters],
     queryFn: async () => {
-      const response = await classesService.getClasses(filters);
-      return response.data || [];
+      const response = await classesService.getClassesPaginated(
+        currentPage,
+        pageSize,
+        filters
+      );
+      return response;
     },
+    enabled: !!selectedBatchId,
   });
 
-  const filteredClasses = classes?.filter((classItem: Class) =>
-    classItem.title.toLowerCase().includes(searchQuery.toLowerCase())
-  ) || [];
+  const classes = data?.data || [];
+  const totalClasses = data?.total || 0;
+  const totalPages = Math.ceil(totalClasses / pageSize);
 
-  console.log('Classes Data:', classes);
-  console.log('Filtered Classes:', filteredClasses);
-  console.log('Query Error:', error);
+  const filteredClasses = classes.filter((classItem: Class) =>
+    classItem.title.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const sortOptions = [
+    { value: 'title' as const, label: 'Title' },
+    { value: 'startDate' as const, label: 'Start Date' },
+    { value: 'createdAt' as const, label: 'Created Date' },
+  ];
+
+  const handleSortChange = (newSortBy: SortOption) => {
+    if (sortBy === newSortBy) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortBy(newSortBy);
+      setSortOrder('asc');
+    }
+    setCurrentPage(1);
+  };
 
   return (
     <div className="space-y-6 mt-20">
@@ -62,8 +95,6 @@ const ClassesPage = () => {
           </TabsList>
         </Tabs>
 
-
-
         <div className="flex gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:flex-none">
             <Input
@@ -74,6 +105,30 @@ const ClassesPage = () => {
             />
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           </div>
+          
+          {/* Sort Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon">
+                <ArrowUpDown className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {sortOptions.map((option) => (
+                <DropdownMenuItem
+                  key={option.value}
+                  onClick={() => handleSortChange(option.value)}
+                  className="cursor-pointer"
+                >
+                  {option.label}
+                  {sortBy === option.value && (
+                    <span className="ml-2">{sortOrder === 'asc' ? '↑' : '↓'}</span>
+                  )}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <div className="flex border rounded-md">
             <Button
               variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
@@ -108,28 +163,39 @@ const ClassesPage = () => {
           ))}
         </div>
       ) : filteredClasses.length > 0 ? (
-        <motion.div 
-          className={viewMode === 'grid' 
-            ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3' 
-            : 'space-y-4'
-          }
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          {filteredClasses.map((classItem: Class, index: number) => (
-            <motion.div
-              key={classItem.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
-            >
-              <ClassCard 
-                classData={classItem} 
-                variant={viewMode === 'list' ? 'horizontal' : 'default'}
-              />
-            </motion.div>
-          ))}
-        </motion.div>
+        <>
+          <motion.div 
+            className={viewMode === 'grid' 
+              ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3' 
+              : 'space-y-4'
+            }
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            {filteredClasses.map((classItem: Class, index: number) => (
+              <motion.div
+                key={classItem.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05 }}
+              >
+                <ClassCard 
+                  classData={classItem} 
+                  variant={viewMode === 'list' ? 'horizontal' : 'default'}
+                />
+              </motion.div>
+            ))}
+          </motion.div>
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <PaginationControls
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          )}
+        </>
       ) : (
         <EmptyState
           icon={<Calendar className="h-8 w-8" />}
@@ -137,6 +203,8 @@ const ClassesPage = () => {
           description={
             searchQuery 
               ? "Try adjusting your search query" 
+              : !selectedBatchId
+              ? "Please select a batch to view classes"
               : "You haven't enrolled in any classes yet"
           }
           action={

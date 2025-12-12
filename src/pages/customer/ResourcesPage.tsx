@@ -51,9 +51,6 @@ const ResourcesPage = () => {
     }
   }, [batches.length, loadBatches]);
 
-  // Watch for batch changes in query keys - this ensures fresh data on batch change
-  // The page reset happens via the query key dependencies
-
   const { data: recordingsData, isLoading: recordingsLoading } = useQuery({
     queryKey: ['recordings', selectedBatchId, recordingsPage, recordingsSortBy, recordingsSortOrder],
     queryFn: async () => {
@@ -239,17 +236,17 @@ const ResourcesPage = () => {
                 animate={{ opacity: 1 }}
               >
                 {recordings.map((recording, index) => (
-                  <motion.div
-                    key={`recording-${recording.id ?? index}`}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
+                <motion.div
+                  key={`recording-${recording.id ?? index}`}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <Card
+                    className="hover:shadow-md transition-shadow cursor-pointer h-full overflow-hidden"
+                    onClick={() => handleResourceClick(recording)}
                   >
-                    <Card
-                      className="hover:shadow-md transition-shadow cursor-pointer h-full overflow-hidden"
-                      onClick={() => handleResourceClick(recording)}
-                    >
-                      {/* Thumbnail */}
+                    {/* Thumbnail */}
                     <div className="relative aspect-video bg-muted">
                       {recording.thumbnailUrl ? (
                         <img
@@ -354,63 +351,65 @@ const ResourcesPage = () => {
 
           {notes && notes.length > 0 ? (
             <>
-              <motion.div
-                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-              >
-                {notes.map((note, index) => (
-                  <motion.div
-                    key={`note-${note.id ?? index}`}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
+            <motion.div
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
+              {notes.map((note, index) => (
+                <motion.div
+                  key={`note-${note.id ?? index}`}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <Card
+                    className="hover:shadow-md transition-shadow cursor-pointer h-full"
+                    onClick={() => handleResourceClick(note)}
                   >
-                    <Card
-                      className="hover:shadow-md transition-shadow cursor-pointer h-full"
-                      onClick={() => handleResourceClick(note)}
-                    >
-                      <CardContent className="p-6">
-                        <div className="flex items-start gap-4">
-                          <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                            <FileText className="h-6 w-6 text-primary" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-lg line-clamp-2 mb-1">
-                              {note.title}
-                            </h3>
-                            {note.fileType && (
-                              <Badge variant="secondary" className="mb-2">
-                                {note.fileType.toUpperCase()}
-                              </Badge>
-                            )}
-                            {note.description && (
-                              <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
-                                {note.description}
-                              </p>
-                            )}
-                            <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                              <Calendar className="h-4 w-4" />
-                              <span>{formatDate(note.createdAt)}</span>
-                            </div>
+                    <CardContent className="p-6">
+                      <div className="flex items-start gap-4">
+                        <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                          <FileText className="h-6 w-6 text-primary" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-semibold text-lg line-clamp-2 mb-1">
+                            {note.title}
+                          </h3>
+                          {note.fileType && (
+                            <Badge variant="secondary" className="mb-2">
+                              {note.fileType.toUpperCase()}
+                            </Badge>
+                          )}
+                          {note.description && (
+                            <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                              {note.description}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                            <Calendar className="h-4 w-4" />
+                            <span>{formatDate(note.createdAt)}</span>
                           </div>
                         </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </motion.div>
+                      </div>
 
-              {/* Pagination for notes */}
-              {notesTotalPages > 1 && (
-                <div className="mt-8">
-                  <PaginationControls
-                    currentPage={notesPage}
-                    totalPages={notesTotalPages}
-                    onPageChange={setNotesPage}
-                  />
-                </div>
-              )}
+
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            {/* Pagination for notes */}
+            {notesTotalPages > 1 && (
+              <div className="mt-8">
+                <PaginationControls
+                  currentPage={notesPage}
+                  totalPages={notesTotalPages}
+                  onPageChange={setNotesPage}
+                />
+              </div>
+            )}
             </>
           ) : (
             <EmptyState
