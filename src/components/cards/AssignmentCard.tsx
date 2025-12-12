@@ -23,6 +23,8 @@ export const AssignmentCard = ({
     assignmentId: assignment.id,
   });
 
+  console.log( " assignmentUrl in AssignmentCard: ", assignmentUrl );
+
   // Format deadline
   const formatDeadline = (dateString: string) => {
     const date = new Date(dateString);

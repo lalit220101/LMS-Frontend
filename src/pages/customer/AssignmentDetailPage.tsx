@@ -16,30 +16,38 @@ import { ROUTES } from '@/routes';
 import { toast } from 'sonner';
 
 const AssignmentDetailPage = () => {
-  const { id } = useParams<{ id: string }>();
+  const { assignmentId } = useParams<{ assignmentId: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [content, setContent] = useState('');
   const [files, setFiles] = useState<File[]>([]);
+  const [submittedContent, setSubmittedContent] = useState<string>('');
+  const [submittedFiles, setSubmittedFiles] = useState<File[]>([]);
 
   const { data: assignment, isLoading } = useQuery({
-    queryKey: ['assignment', id],
+    queryKey: ['assignment', assignmentId],
     queryFn: async () => {
-      const response = await assignmentsService.getAssignmentDetails(id!);
+      const response = await assignmentsService.getAssignmentDetails(assignmentId!);
       return response;
     },
-    enabled: !!id,
+    enabled: !!assignmentId,
   });
 
   const submitMutation = useMutation({
     mutationFn: async () => {
-      const response = await assignmentsService.submitAssignment(Number(id), { content, files });
+      const response = await assignmentsService.submitAssignment(assignmentId!, { content, files });
       return response;
     },
     onSuccess: () => {
       toast.success('Assignment submitted successfully!');
-      queryClient.invalidateQueries({ queryKey: ['assignment', id] });
-      navigate(ROUTES.CUSTOMER.ASSIGNMENTS);
+      // Store the submitted content and files for display
+      setSubmittedContent(content);
+      setSubmittedFiles([...files]);
+      // Clear the form
+      setContent('');
+      setFiles([]);
+      // Refresh assignment data to get updated status
+      queryClient.invalidateQueries({ queryKey: ['assignment', assignmentId] });
     },
     onError: () => {
       toast.error('Failed to submit assignment');
@@ -81,7 +89,7 @@ const AssignmentDetailPage = () => {
     );
   }
 
-  const isSubmitted = assignment.status === 'submitted' || assignment.status === 'graded';
+  const isSubmitted = assignment.status === 'submitted' || assignment.status === 'approved' || assignment.status === 'graded';
   const isOverdue = new Date(assignment.dueDate) < new Date() && !isSubmitted;
 
   return (
@@ -157,6 +165,46 @@ const AssignmentDetailPage = () => {
           <p className="text-muted-foreground whitespace-pre-wrap">
             {assignment.description || 'No description provided'}
           </p>
+          {assignment.assignmentLink && (
+            <div className="mt-4 pt-4 border-t">
+              <p className="text-sm font-medium mb-2">Assignment Materials:</p>
+              <div className="border rounded-lg overflow-hidden">
+                {assignment.assignmentLink.toLowerCase().includes('.pdf') ? (
+                  <iframe
+                    src={assignment.assignmentLink}
+                    className="w-full h-[700px] border-0"
+                    title="Assignment Document"
+                  />
+                ) : assignment.assignmentLink.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                  <img
+                    src={assignment.assignmentLink}
+                    alt="Assignment Material"
+                    className="w-full h-auto max-h-96 object-contain"
+                  />
+                ) : (
+                  <div className="p-4 bg-muted/50">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <FileText className="h-5 w-5 text-muted-foreground" />
+                        <span className="text-sm font-medium">Assignment File</span>
+                      </div>
+                      <a
+                        href={assignment.assignmentLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-primary hover:underline text-sm"
+                      >
+                        Open in new tab
+                      </a>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      This file type cannot be previewed inline. Click "Open in new tab" to view it.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -218,19 +266,124 @@ const AssignmentDetailPage = () => {
 
       {/* Submitted Info */}
       {isSubmitted && (
-        <Card className="border-green-200 bg-green-50 dark:bg-green-900/10">
-          <CardContent className="flex items-center gap-4 p-6">
-            <CheckCircle className="h-8 w-8 text-green-600" />
-            <div>
-              <p className="font-medium text-green-600">Assignment Submitted</p>
-              {assignment.status === 'graded' && (
-                <p className="text-sm text-muted-foreground">
-                  Marks: {assignment.obtainedMarks} / {assignment.maxMarks}
-                </p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="space-y-4"
+        >
+          <Card className="border-green-200 bg-green-50 dark:bg-green-900/10">
+            <CardContent className="flex items-center gap-4 p-6">
+              <CheckCircle className="h-8 w-8 text-green-600" />
+              <div>
+                <p className="font-medium text-green-600">Assignment Submitted</p>
+                {assignment.submittedAt && (
+                  <p className="text-sm text-muted-foreground">
+                    Submitted on {new Date(assignment.submittedAt).toLocaleDateString()} at {new Date(assignment.submittedAt).toLocaleTimeString()}
+                  </p>
+                )}
+                {assignment.status === 'graded' && (
+                  <p className="text-sm text-muted-foreground">
+                    Marks: {assignment.obtainedMarks} / {assignment.maxMarks}
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Your Submission */}
+          {((submittedContent || submittedFiles.length > 0) || assignment.assignmentLink) && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Your Submission</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {/* Local submission content (recently submitted in this session) */}
+                {submittedContent && (
+                  <div>
+                    <h4 className="font-medium mb-2">Content:</h4>
+                    <div className="bg-muted/50 rounded-lg p-4 whitespace-pre-wrap">
+                      {submittedContent}
+                    </div>
+                  </div>
+                )}
+
+                {/* Local attached files (recently submitted in this session) */}
+                {submittedFiles.length > 0 && (
+                  <div>
+                    <h4 className="font-medium mb-2">Attached Files:</h4>
+                    <div className="space-y-2">
+                      {submittedFiles.map((file, index) => (
+                        <div key={index} className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+                          <FileText className="h-5 w-5 text-muted-foreground" />
+                          <div className="flex-1">
+                            <p className="text-sm font-medium">{file.name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {(file.size / 1024 / 1024).toFixed(2)} MB
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* If backend has a persisted submitted file link, show it (useful when user reloads/returns later) */}
+                {!submittedFiles.length && assignment.assignmentLink && (
+                  <div>
+                    <h4 className="font-medium mb-2">Submitted File:</h4>
+                    <div className="border rounded-lg overflow-hidden">
+                      {assignment.assignmentLink.toLowerCase().includes('.pdf') ? (
+                        <iframe
+                          src={assignment.assignmentLink}
+                          className="w-full h-[500px] border-0"
+                          title="Submitted Document"
+                        />
+                      ) : assignment.assignmentLink.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                        <img
+                          src={assignment.assignmentLink}
+                          alt="Submitted Material"
+                          className="w-full h-auto max-h-96 object-contain"
+                        />
+                      ) : (
+                        <div className="p-4 bg-muted/50">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <FileText className="h-5 w-5 text-muted-foreground" />
+                              <span className="text-sm font-medium">Submitted File</span>
+                            </div>
+                            <a
+                              href={assignment.assignmentLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 text-primary hover:underline text-sm"
+                            >
+                              Open in new tab
+                            </a>
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-2">
+                            This file type cannot be previewed inline. Click "Open in new tab" to view it.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* If nothing is available to show */}
+                {!submittedContent && submittedFiles.length === 0 && !assignment.assignmentLink && (
+                  <div className="text-center py-6">
+                    <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                    <p className="text-muted-foreground">
+                      Your submission details are not available for viewing.
+                      <br />
+                      Contact your instructor if you need to review your submission.
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </motion.div>
       )}
     </div>
   );

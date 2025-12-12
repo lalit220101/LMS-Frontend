@@ -32,7 +32,7 @@ interface BackendAssignment {
 // Helper function to transform backend assignment data to frontend format
 const transformAssignmentData = (backendAssignment: BackendAssignment): Assignment => {
   return {
-    id: parseInt(backendAssignment.AssignmentId) || 0, // Use AssignmentId as id
+    id: backendAssignment.AssignmentId, // Use AssignmentId (UUID string) as id
     title: backendAssignment.Topic,
     description: backendAssignment.Module || '',
     batchId: 0, // TODO: Get from backend when available
@@ -43,6 +43,7 @@ const transformAssignmentData = (backendAssignment: BackendAssignment): Assignme
     maxMarks: 100, // TODO: Get from backend when available
     status: backendAssignment.Status.toLowerCase() as AssignmentStatus,
     submittedAt: backendAssignment.SubmittedDate || undefined,
+    assignmentLink: backendAssignment.AssignmentLink || undefined,
     createdAt: backendAssignment.DueDate, // TODO: Get actual createdAt when available
     updatedAt: backendAssignment.DueDate, // TODO: Get actual updatedAt when available
   };
@@ -106,7 +107,7 @@ export const assignmentsService = {
 
   // POST /Customer/Assignments/:CustId
   async submitAssignment(
-    assignmentId: number,
+    assignmentId: string,
     data: { content?: string; files?: File[] }
   ): Promise<ApiResponse<AssignmentSubmission>> {
     const custId = getCustId();
@@ -125,6 +126,15 @@ export const assignmentsService = {
         formData.append('AssignmentLink', file);
       });
     }
+
+    console.log('Frontend submitAssignment - Sending data:', {
+      url: API_ENDPOINTS.ASSIGNMENTS.SUBMIT(custId),
+      assignmentId,
+      custId,
+      payload,
+      hasFiles: !!data.files,
+      fileCount: data.files?.length || 0,
+    });
 
     const response = await apiClient.post(API_ENDPOINTS.ASSIGNMENTS.SUBMIT(custId), formData, {
       headers: {

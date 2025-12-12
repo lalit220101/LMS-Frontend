@@ -2,7 +2,7 @@
 export type AssignmentStatus = 'pending' | 'submitted' | 'approved' | 'overdue' | 'graded';
 
 export interface Assignment {
-  id: number;
+  id: string;
   title: string;
   description: string;
   batchId: number;
@@ -18,6 +18,7 @@ export interface Assignment {
   obtainedMarks?: number;
   feedback?: string;
   attachments?: AssignmentAttachment[];
+  assignmentLink?: string;
   createdAt: string;
   updatedAt: string;
 }
