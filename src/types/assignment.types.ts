@@ -1,5 +1,5 @@
 // Assignment Related Types
-export type AssignmentStatus = 'pending' | 'submitted' | 'approved' | 'overdue';
+export type AssignmentStatus = 'pending' | 'submitted' | 'approved' | 'overdue' | 'graded';
 
 export interface Assignment {
   id: number;
