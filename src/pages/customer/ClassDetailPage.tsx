@@ -221,7 +221,13 @@ const ClassDetailPage = () => {
           </CardContent>
 
           <CardFooter className="p-6 pt-0">
-            {classDetails.status === 'UPCOMING' && classDetails.meetingUrl && (
+            {/*
+              Button behavior by status:
+              - JOIN: open meetingUrl in a new tab (if available)
+              - UPCOMING: disabled button / no action
+              - COMPLETED: open recordingUrl in a new tab; if no recordingUrl, fallback to /resources
+            */}
+            {classDetails.status === 'JOIN' && classDetails.meetingUrl ? (
               <Button size="lg" className={getButtonProps().className} asChild>
                 <a href={classDetails.meetingUrl} target="_blank" rel="noopener noreferrer">
                   <Video className="mr-2 h-5 w-5" />
@@ -229,8 +235,22 @@ const ClassDetailPage = () => {
                   <ExternalLink className="ml-2 h-4 w-4" />
                 </a>
               </Button>
-            )}
-            {classDetails.status !== 'UPCOMING' && (
+            ) : classDetails.status === 'UPCOMING' ? (
+              <Button size="lg" disabled className={getButtonProps().className}>
+                {getButtonProps().text}
+              </Button>
+            ) : classDetails.status === 'COMPLETED' ? (
+              <Button size="lg" className={getButtonProps().className} asChild>
+                <Link
+                  to={classDetails.recordingUrl || ROUTES.CUSTOMER.RESOURCES}
+                  rel="noopener noreferrer"
+                >
+                  <Video className="mr-2 h-5 w-5" />
+                  {getButtonProps().text}
+                  <ExternalLink className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            ) : (
               <Button size="lg" className={getButtonProps().className}>
                 {getButtonProps().text}
               </Button>
