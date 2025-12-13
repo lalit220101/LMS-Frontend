@@ -180,4 +180,31 @@ export const classesService = {
     });
     return response.data;
   },
+
+  /**
+   * Fetch classes for a date range (calendar view). Returns simplified items: topic, startDateTime (ISO), status
+   */
+  async getClassesForMonth(startIso: string, endIso: string, batchId?: string): Promise<Array<{ topic: string; startDateTime: string; status: string }>> {
+    const custId = getCustId();
+    const params: Record<string, string> = {
+      StartDate: startIso,
+      EndDate: endIso,
+    };
+    if (batchId) params.BatchId = batchId;
+
+    const url = `${API_ENDPOINTS.CLASSES.CALENDAR(custId)}?${new URLSearchParams(params).toString()}`;
+    const response = await apiClient.get(url);
+    return response.data as Array<{ topic: string; startDateTime: string; status: string }>;
+  },
+
+  /**
+   * Fetch batch progress: total classes, completed classes, upcoming classes
+   */
+  async getBatchProgress(batchId: string): Promise<{ totalClasses: number; completedClasses: number; upcomingClasses: number }> {
+    const custId = getCustId();
+    const params = new URLSearchParams({ BatchId: batchId });
+    const url = `${API_ENDPOINTS.CLASSES.PROGRESS(custId)}?${params.toString()}`;
+    const response = await apiClient.get(url);
+    return response.data as { totalClasses: number; completedClasses: number; upcomingClasses: number };
+  },
 };

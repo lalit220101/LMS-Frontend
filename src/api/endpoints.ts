@@ -35,6 +35,10 @@ export const API_ENDPOINTS = {
     NOTES: '/Organisation/ClassNotes',
     CASE_STUDY: '/Organisation/ClassCaseStudy',
     INTERACTIVE: '/Organisation/InteractiveClasses',
+    // Calendar view for a month (StartDate & EndDate as ISO query params)
+    CALENDAR: (custId: string | number) => `/Customer/Classes/Calendar/v2/${custId}`,
+    // Batch progress endpoint: returns counts for a specific batch
+    PROGRESS: (custId: string | number) => `/Customer/Classes/Progress/v1/${custId}`,
   },
 
   // Assignments

@@ -41,7 +41,7 @@ const AssignmentsPage = () => {
     sortOrder,
   };
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching } = useQuery({
     queryKey: ['assignments', selectedBatchId, currentPage, sortBy, sortOrder, filters],
     queryFn: async () => {
       const response = await assignmentsService.getAssignmentsPaginated(
@@ -58,9 +58,13 @@ const AssignmentsPage = () => {
   const totalAssignments = data?.total || 0;
   const totalPages = Math.ceil(totalAssignments / pageSize);
 
-  const filteredAssignments = assignments.filter((assignment: Assignment) =>
+  // First filter by tab status (client-side fallback) then by search query
+  const statusFiltered = activeTab === 'all' ? assignments : assignments.filter((a: Assignment) => a.status === activeTab);
+  const filteredAssignments = statusFiltered.filter((assignment: Assignment) =>
     assignment.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  console.log('Filtered Assignments:', filteredAssignments);
 
   const sortOptions = [
     { value: 'title' as const, label: 'Title' },
@@ -89,10 +93,10 @@ const AssignmentsPage = () => {
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabValue)}>
           <TabsList>
-            <TabsTrigger value="all">All</TabsTrigger>
             <TabsTrigger value="pending">Pending</TabsTrigger>
             <TabsTrigger value="submitted">Submitted</TabsTrigger>
             <TabsTrigger value="graded">Graded</TabsTrigger>
+            <TabsTrigger value="all">All</TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -150,7 +154,7 @@ const AssignmentsPage = () => {
       </div>
 
       {/* Assignments Grid/List */}
-      {isLoading ? (
+      {(isLoading || isFetching) ? (
         <div className={viewMode === 'grid' 
           ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3' 
           : 'space-y-4'

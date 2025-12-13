@@ -37,7 +37,7 @@ const JobsPage = () => {
   }
 
   return (
-    <div className="space-y-6 mt-10">
+    <div className="space-y-6 mt-20">
       <PageHeader 
         title="Job Opportunities"
         description="Explore career opportunities"

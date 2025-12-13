@@ -109,7 +109,7 @@ export const ProgressBar = ({
           initial={{ width: 0 }}
           animate={{ width: `${percentage}%` }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="h-full bg-primary rounded-full"
+          className="h-full bg-emerald-600 rounded-full"
         />
       </div>
       {showLabel && (

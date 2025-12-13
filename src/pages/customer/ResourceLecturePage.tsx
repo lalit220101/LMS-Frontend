@@ -78,9 +78,12 @@ const ResourceLecturePage = () => {
   }
 
   return (
-    <div className="w-full">
+    <div className="w-ful mt-20">
+      <div className=' border-r-2 max-w-[1000px] p-6'>
+
+     
       <div
-        className="relative w-full bg-black rounded-lg overflow-hidden shadow-lg"
+        className="relative max-w-[1000px] w-full bg-black rounded-lg overflow-hidden shadow-lg"
         style={{ aspectRatio: '16/9' }}
       >
         {isLoading && (
@@ -93,6 +96,7 @@ const ResourceLecturePage = () => {
           className="absolute inset-0"
         />
       </div>
+       </div>
     </div>
   );
 };
