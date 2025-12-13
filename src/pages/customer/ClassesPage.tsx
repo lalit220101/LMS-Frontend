@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 type ViewMode = 'grid' | 'list';
-type TabValue = 'all' | 'upcoming' | 'completed';
+type TabValue = 'live' | 'all' | 'upcoming' | 'completed';
 type SortOption = 'title' | 'createdAt' | 'startDate';
 
 const ClassesPage = () => {
@@ -35,7 +35,16 @@ const ClassesPage = () => {
   const { selectedBatchId } = useBatchStore();
 
   const filters: ClassFilters & { sortBy?: SortOption; sortOrder?: 'asc' | 'desc' } = {
-    Status: activeTab === 'all' ? undefined : activeTab === 'upcoming' ? 'UPCOMING' : 'COMPLETED',
+    Status:
+      activeTab === 'all'
+        ? undefined
+        : activeTab === 'upcoming'
+        ? 'UPCOMING'
+        : activeTab === 'completed'
+        ? 'COMPLETED'
+        : activeTab === 'live'
+        ? 'JOIN'
+        : undefined,
     batchId: selectedBatchId || undefined,
     sortBy,
     sortOrder,
@@ -89,10 +98,11 @@ const ClassesPage = () => {
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabValue)}>
           <TabsList>
-            <TabsTrigger value="all">All Classes</TabsTrigger>
-            <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-            <TabsTrigger value="completed">Completed</TabsTrigger>
-          </TabsList>
+              <TabsTrigger value="live">Live</TabsTrigger>
+              <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
+              <TabsTrigger value="completed">Completed</TabsTrigger>
+              <TabsTrigger value="all">All Classes</TabsTrigger>
+            </TabsList>
         </Tabs>
 
         <div className="flex gap-2 w-full sm:w-auto">
