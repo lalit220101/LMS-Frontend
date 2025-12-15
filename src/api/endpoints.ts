@@ -106,6 +106,10 @@ export const API_ENDPOINTS = {
     // GET /Organisation/Jobs/ - All jobs
     LIST: '/Organisation/Jobs/',
     DETAILS: (id: string | number) => `/Organisation/Jobs/${id}`,
+    FILTERS: '/Organisation/Jobs/Filters',
+    FILTER_TYPES: '/Organisation/Jobs/Filters/Types',
+    FILTER_LOCATIONS: '/Organisation/Jobs/Filters/Locations',
+    FILTER_CATEGORIES: '/Organisation/Jobs/Filters/Categories',
     // GET /Customer/Jobs/AppliedJobs/:CustId?page=1&pageSize=10
     APPLIED: (custId: string | number) => `/Customer/Jobs/AppliedJobs/${custId}`,
     // POST /Customer/Jobs/AppliedJobs/

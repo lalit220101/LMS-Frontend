@@ -190,14 +190,6 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
           })}
         </div>
       </div>
-
-      {allEvents.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-8 text-center">
-          <CalendarIcon className="h-10 w-10 text-muted-foreground/50 mb-3" />
-          <h3 className="font-medium text-sm text-foreground mb-1">No events</h3>
-          <p className="text-xs text-muted-foreground">No events scheduled for {month.toLocaleString(undefined, { month: "long" })}</p>
-        </div>
-      )}
     </div>
   )
 }

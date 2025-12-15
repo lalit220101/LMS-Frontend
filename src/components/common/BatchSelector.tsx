@@ -15,8 +15,6 @@ import { useBatchStore } from '@/store';
 export const BatchSelector = () => {
   const { batches, selectedBatchId, selectBatch, loadBatches } = useBatchStore();
 
-  console.log('Batches in BatchSelector:', batches);
-
   // Load batches if not already loaded
   useEffect(() => {
     if (batches.length === 0) {

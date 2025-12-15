@@ -51,13 +51,11 @@ const LoginPage = () => {
     }
 
     setIsLoading(true);
-    console.log('🔐 Login: Starting OTP send process', { phone: data.phone });
-    
+
     try {
       // For development mode, skip OTP API and redirect directly
       if (import.meta.env.DEV && import.meta.env.VITE_SKIP_OTP === 'true') {
-        console.log('🔐 Login: Dev mode - skipping OTP, redirecting to verify page');
-        const searchQuery = new URLSearchParams({
+const searchQuery = new URLSearchParams({
           m: btoa(data.phone),
           cd: btoa(countryCode),
         });
@@ -67,9 +65,7 @@ const LoginPage = () => {
 
       // Send OTP
       const response = await authService.sendOTP(countryCode, data.phone);
-      console.log('🔐 Login: OTP send response', response);
-      
-      if (response.success) {
+       if (response.success) {
         toast.success('OTP sent successfully to your WhatsApp!');
         
         // Navigate to OTP page with encoded phone and country code

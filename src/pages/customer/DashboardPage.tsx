@@ -331,22 +331,20 @@ const DashboardPage = () => {
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
         >
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+          <div className=''>
+            <div className="flex flex-row items-center justify-between">
               <CardTitle className="text-lg">This Month — Classes</CardTitle>
               <Button variant="ghost" size="sm" asChild>
                 <Link to={ROUTES.CUSTOMER.CLASSES}>
                   View all <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
-            </CardHeader>
-            <CardContent>
+            </div>
               {/* Use the shared CustomerCalendar component */}
               <div>
                 <CustomerCalendar />
               </div>
-            </CardContent>
-          </Card>
+          </div>
         </motion.div>
       </div>
 

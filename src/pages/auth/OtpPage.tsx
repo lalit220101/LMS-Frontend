@@ -33,8 +33,7 @@ const OtpPage = () => {
   // Redirect if no phone number in URL
   useEffect(() => {
     if (!phone || !countryCode) {
-      console.log('📋 OTP Page: No phone/countryCode found, redirecting to login');
-      navigate(ROUTES.AUTH.LOGIN);
+navigate(ROUTES.AUTH.LOGIN);
     }
   }, [phone, countryCode, navigate]);
 
@@ -95,21 +94,14 @@ const OtpPage = () => {
     }
 
     setIsVerifying(true);
-    console.log('🔐 OTP Page: Starting verification process', { phone, otp: '******' });
 
     try {
       // For development mode, skip OTP verification
       if (import.meta.env.DEV && import.meta.env.VITE_SKIP_OTP === 'true') {
-        console.log('🔐 OTP Page: Dev mode - skipping OTP verification');
-        await fetchAuthTokens();
+await fetchAuthTokens();
         return;
       }
-
-      // Step 1: Verify OTP with external service
-      console.log('🔐 OTP Page: Step 1 - Verifying OTP');
       const verifyResponse = await authService.verifyOTP(countryCode, phone, otpValue);
-      console.log('🔐 OTP Page: OTP verification response', verifyResponse);
-
       if (verifyResponse.success) {
         // Step 2: After OTP verified, authenticate with backend
         await fetchAuthTokens();
@@ -129,14 +121,11 @@ const OtpPage = () => {
   };
 
   const fetchAuthTokens = async () => {
-    console.log('🎫 OTP Page: Step 2 - Authenticating with backend');
-    setIsLoading(true);
+setIsLoading(true);
 
     try {
       // Call backend /auth/customer with Mobile and CallingCode
       const authResponse = await authService.authenticateCustomer(countryCode, phone);
-      console.log('🎫 OTP Page: Auth response', authResponse);
-
       if (!authResponse.success || !authResponse.payload) {
         toast.error(authResponse.errorMessage || 'Authentication failed');
         setIsLoading(false);
@@ -144,7 +133,6 @@ const OtpPage = () => {
       }
 
       const { CustId, Bearer } = authResponse.payload;
-      console.log('🎫 OTP Page: Got CustId and Bearer', { CustId, hasBearer: !!Bearer });
 
       // Step 3: Fetch customer details and login
       await fetchUserDetailsAndLogin(CustId, Bearer);
@@ -156,11 +144,9 @@ const OtpPage = () => {
   };
 
   const fetchUserDetailsAndLogin = async (custId: number, bearer: string) => {
-    console.log('👤 OTP Page: Step 3 - Fetching customer details and logging in', { custId });
 
     try {
       const customerResponse = await authService.getCustomerDetails(custId);
-      console.log('👤 OTP Page: Customer details response', customerResponse);
 
       if (!customerResponse.success || !customerResponse.payload) {
         toast.error(customerResponse.errorMessage || 'Failed to fetch user details');
@@ -213,7 +199,6 @@ const OtpPage = () => {
       console.log('🔍 OTP Page: Verifying stored token', { hasToken: !!storedToken });
 
       toast.success('Login successful!');
-      console.log('✅ OTP Page: Redirecting to dashboard');
       navigate(ROUTES.CUSTOMER.DASHBOARD);
     } catch (error) {
       console.error('👤 OTP Page: Error fetching user details', error);
@@ -223,8 +208,7 @@ const OtpPage = () => {
     }
   };
 
-  const handleResendOTP = async () => {
-    console.log('🔄 OTP Page: Resending OTP');
+  const handleResendOTP = async () => { 
     
     try {
       const response = await authService.sendOTP(countryCode, phone);

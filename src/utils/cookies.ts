@@ -29,13 +29,22 @@ export const setAuthCookie = async (
 };
 
 export const getAuthCookie = async (tokenKey: CookieNameKey): Promise<string | null> => {
-  const cookies = document.cookie.split(';');
   const cookieName = CookieName[tokenKey];
+  // document.cookie returns a '; ' separated list where each cookie is "name=value"
+  // cookie values may contain '=' characters (base64 padding) so split on the first '=' only
+  const cookies = document.cookie ? document.cookie.split('; ') : [];
 
   for (const cookie of cookies) {
-    const [name, value] = cookie.trim().split('=');
-    if (name === cookieName && value) {
-      return decryptKey(value);
+    if (!cookie) continue;
+    if (cookie.startsWith(cookieName + '=')) {
+      const value = cookie.substring(cookieName.length + 1);
+      try {
+        return await decryptKey(value);
+      } catch (err) {
+        // If decryption fails, continue searching or return null
+        console.error('Failed to decrypt auth cookie', cookieName, err);
+        return null;
+      }
     }
   }
 
