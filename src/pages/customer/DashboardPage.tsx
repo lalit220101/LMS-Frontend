@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, BookOpen, Award, Clock, ArrowRight, FileText } from 'lucide-react';
+import { Calendar, Clock, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -75,7 +75,7 @@ const DashboardPage = () => {
     return map[s] ?? { icon: 'bg-primary/10 text-primary', pill: 'bg-primary/10 text-primary' }
   }
 
-  
+
 
   // Fetch batch-level progress (total / completed / upcoming) and compute course progress
   const { data: batchProgress } = useQuery({
@@ -91,18 +91,18 @@ const DashboardPage = () => {
   const courseProgress = batchProgress
     ? Math.round((batchProgress.completedClasses / Math.max(batchProgress.totalClasses, 1)) * 100)
     : statsData
-    ? Math.round((statsData.classesAttended / Math.max(statsData.totalClasses, 1)) * 100)
-    : 0;
+      ? Math.round((statsData.classesAttended / Math.max(statsData.totalClasses, 1)) * 100)
+      : 0;
 
   return (
     <div className="space-y-8 mt-20">
-      <PageHeader 
+      <PageHeader
         title={`Welcome back, ${customer?.name || 'Student'}!`}
         description="Here's what's happening with your learning journey"
       />
 
       {/* Stats Grid */}
-      <motion.div 
+      <motion.div
         className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -123,9 +123,9 @@ const DashboardPage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0 }}
             >
-              <StatCard 
-                title="Total Classes"
-                value={statsData?.totalClasses || 0}
+              <StatCard
+                title="Class Attendance"
+                value={`${batchProgress?.completedClasses ?? statsData?.classesAttended ?? 0} / ${batchProgress?.totalClasses ?? statsData?.totalClasses ?? 0}`}
                 icon={Calendar}
               />
             </motion.div>
@@ -134,65 +134,65 @@ const DashboardPage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
             >
-              <StatCard 
-                title="Classes Attended"
-                value={statsData?.classesAttended || 0}
-                icon={BookOpen}
+              <StatCard
+                title="Upcoming Classes"
+                value={batchProgress?.upcomingClasses ?? 0}
+                icon={Clock}
               />
             </motion.div>
-            <motion.div
+            {/* <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <StatCard 
-                title="Submitted Assignments"
-                value={statsData?.submittedAssignments || 0}
+              <StatCard
+                title="Assignments Submitted"
+                value={`${statsData?.submittedAssignments || 0} / ${statsData?.totalAssignments || 0}`}
                 icon={FileText}
-              /> 
+              />
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <StatCard 
+              <StatCard
                 title="Approved Assignments"
                 value={statsData?.approvedAssignments || 0}
                 icon={Award}
               />
-            </motion.div>
+            </motion.div> */}
           </>
         )}
       </motion.div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-         {/* Learning Progress */}
-         <div className='flex flex-col gap-4'>
+        {/* Learning Progress */}
+        <div className='flex flex-col gap-4'>
           <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-        >
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Learning Progress</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div>
-                  <div className="flex justify-between text-sm mb-2">
-                    <span>Course Completion</span>
-                    <span className="text-muted-foreground">
-                      {courseProgress}%
-                    </span>
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Learning Progress</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex justify-between text-sm mb-2">
+                      <span>Course Completion</span>
+                      <span className="text-muted-foreground">
+                        {courseProgress}%
+                      </span>
+                    </div>
+                    <ProgressBar value={courseProgress} />
                   </div>
-                  <ProgressBar value={courseProgress} />
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+              </CardContent>
+            </Card>
+          </motion.div>
           {/* Upcoming Classes */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -320,10 +320,10 @@ const DashboardPage = () => {
                 )}
               </CardContent>
             </Card>
-        </motion.div>
+          </motion.div>
 
-         </div>
-      
+        </div>
+
 
         {/* Calendar (replaces Pending Assignments) */}
         <motion.div
@@ -340,15 +340,15 @@ const DashboardPage = () => {
                 </Link>
               </Button>
             </div>
-              {/* Use the shared CustomerCalendar component */}
-              <div>
-                <CustomerCalendar />
-              </div>
+            {/* Use the shared CustomerCalendar component */}
+            <div>
+              <CustomerCalendar />
+            </div>
           </div>
         </motion.div>
       </div>
 
-     
+
     </div>
   );
 };

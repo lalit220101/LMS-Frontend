@@ -4,7 +4,7 @@ import type { CookieNameKey } from '@/enums/cookieName.enum';
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
 
-const encryptKey = async (tokenValue: string): Promise<string> => {
+export const encryptKey = async (tokenValue: string): Promise<string> => {
   const tokenArray = textEncoder.encode(tokenValue).join(",");
   return btoa(tokenArray);
 };

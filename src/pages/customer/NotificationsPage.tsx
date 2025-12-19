@@ -17,7 +17,7 @@ const NotificationsPage = () => {
     },
   });
 
-  
+
 
   if (isLoading) {
     return (
@@ -33,8 +33,8 @@ const NotificationsPage = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader 
+    <div className="space-y-6 mt-20">
+      <PageHeader
         title="Notifications"
         description="Stay updated with your latest notifications"
       >
@@ -45,7 +45,7 @@ const NotificationsPage = () => {
       </PageHeader>
 
       {notifications && notifications.length > 0 ? (
-        <motion.div 
+        <motion.div
           className="space-y-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

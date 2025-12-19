@@ -48,7 +48,9 @@ export interface Resource {
 }
 
 export interface ResourceFilters {
-  BatchId: string;
+  Id?: string;
+  BatchId?: string;
+  ClassId?: string;
   Active?: boolean;
   page?: number;
   pagesize?: number;
@@ -96,8 +98,14 @@ const transformNote = (backend: BackendNote): Resource => ({
 export const resourcesService = {
   // GET /Organisation/ClassRecordings/{batchId}?Active=true&page=1&pagesize=10
   async getRecordings(filters: ResourceFilters): Promise<Resource[]> {
-    const response = await apiClient.get(`${API_ENDPOINTS.ORGANISATION.RECORDINGS}/${filters.BatchId}`, {
+    const url = filters.BatchId
+      ? `${API_ENDPOINTS.ORGANISATION.RECORDINGS}/${filters.BatchId}`
+      : API_ENDPOINTS.ORGANISATION.RECORDINGS;
+
+    const response = await apiClient.get(url, {
       params: {
+        Id: filters.Id,
+        ClassId: filters.ClassId,
         Active: filters.Active ?? true,
         page: filters.page ?? 1,
         pagesize: filters.pagesize ?? 10,
@@ -113,9 +121,15 @@ export const resourcesService = {
   async getRecordingsPaginated(filters: ResourceFilters): Promise<PaginatedResources> {
     const page = filters.page ?? 1;
     const pageSize = filters.pagesize ?? 10;
-    
-    const response = await apiClient.get(`${API_ENDPOINTS.ORGANISATION.RECORDINGS}/${filters.BatchId}`, {
+
+    const url = filters.BatchId
+      ? `${API_ENDPOINTS.ORGANISATION.RECORDINGS}/${filters.BatchId}`
+      : API_ENDPOINTS.ORGANISATION.RECORDINGS;
+
+    const response = await apiClient.get(url, {
       params: {
+        Id: filters.Id,
+        ClassId: filters.ClassId,
         Active: filters.Active ?? true,
         page,
         pagesize: pageSize,
@@ -129,7 +143,7 @@ export const resourcesService = {
 
     // Get total rows from header
     const totalRows = parseInt(response.headers?.['x-total-rows'] || '0', 10);
-    
+
     // Backend sometimes returns { data: [...] } or [...] directly
     const rawData = response.data?.data || response.data || [];
     const data = Array.isArray(rawData) ? rawData.map(transformRecording) : [];
@@ -147,7 +161,9 @@ export const resourcesService = {
   async getNotes(filters: ResourceFilters): Promise<Resource[]> {
     const response = await apiClient.get(API_ENDPOINTS.ORGANISATION.NOTES, {
       params: {
+        Id: filters.Id,
         BatchId: filters.BatchId,
+        ClassId: filters.ClassId,
         Active: filters.Active ?? true,
         page: filters.page ?? 1,
         pagesize: filters.pagesize ?? 10,
@@ -162,10 +178,12 @@ export const resourcesService = {
   async getNotesPaginated(filters: ResourceFilters): Promise<PaginatedResources> {
     const page = filters.page ?? 1;
     const pageSize = filters.pagesize ?? 10;
-    
+
     const response = await apiClient.get(API_ENDPOINTS.ORGANISATION.NOTES, {
       params: {
+        Id: filters.Id,
         BatchId: filters.BatchId,
+        ClassId: filters.ClassId,
         Active: filters.Active ?? true,
         page,
         pagesize: pageSize,
@@ -179,7 +197,7 @@ export const resourcesService = {
 
     // Get total rows from header
     const totalRows = parseInt(response.headers?.['x-total-rows'] || '0', 10);
-    
+
     // Backend sometimes returns { data: [...] } or [...] directly
     const rawData = response.data?.data || response.data || [];
     const data = Array.isArray(rawData) ? rawData.map(transformNote) : [];
@@ -203,14 +221,14 @@ export const resourcesService = {
   },
 
   // Get a specific recording by ID
-  async getRecordingById(id: string, batchId: string): Promise<Resource | null> {
-    const recordings = await this.getRecordings({ BatchId: batchId, page: 1, pagesize: 100 });
-    return recordings.find(r => r.id === id) || null;
+  async getRecordingById(id: string): Promise<Resource | null> {
+    const recordings = await this.getRecordings({ Id: id, page: 1, pagesize: 1 });
+    return recordings[0] || null;
   },
 
   // Get a specific note by ID
-  async getNoteById(id: string, batchId: string): Promise<Resource | null> {
-    const notes = await this.getNotes({ BatchId: batchId, page: 1, pagesize: 100 });
-    return notes.find(n => n.id === id) || null;
+  async getNoteById(id: string): Promise<Resource | null> {
+    const notes = await this.getNotes({ Id: id, page: 1, pagesize: 1 });
+    return notes[0] || null;
   },
 };

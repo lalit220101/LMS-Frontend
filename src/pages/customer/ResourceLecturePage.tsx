@@ -1,25 +1,69 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { EmptyState } from '@/components/common';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import {
+  PlayCircle,
+  AlertCircle,
+  Clock,
+  Calendar,
+  FileText,
+  Download,
+  CheckCircle2
+} from 'lucide-react';
 import Player from '@vimeo/player';
+import { resourcesService } from '@/api';
+import { EmptyState } from '@/components/common';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
+import { Link } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 
 const ResourceLecturePage = () => {
+  const { resourceId } = useParams<{ resourceId: string }>();
   const [searchParams] = useSearchParams();
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<Player | null>(null);
   const [hasError, setHasError] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingVideo, setIsLoadingVideo] = useState(true);
 
-  const vimeoId = atob(searchParams.get("v") as string);
+  // Fetch the specific resource (recording) details
+  const { data: resource, isLoading: resourceLoading } = useQuery({
+    queryKey: ['resource-details', resourceId],
+    queryFn: async () => {
+      if (!resourceId) return null;
+      return await resourcesService.getRecordingById(resourceId);
+    },
+    enabled: !!resourceId,
+  });
+
+  const vimeoIdFromQuery = searchParams.get("v") ? atob(searchParams.get("v") as string) : null;
+  const activeVimeoId = resource?.url || vimeoIdFromQuery;
+  const batchId = resource?.batchId;
+
+  // Fetch notes for this specific class
+  const { data: classNotes, isLoading: notesLoading } = useQuery({
+    queryKey: ['class-notes', resource?.classId],
+    queryFn: () => resourcesService.getNotes({ ClassId: resource?.classId! }),
+    enabled: !!resource?.classId,
+  });
+
+  // Fetch all recordings for this batch
+  const { data: batchRecordings, isLoading: batchRecordingsLoading } = useQuery({
+    queryKey: ['batch-recordings', batchId],
+    queryFn: () => resourcesService.getRecordings({ BatchId: batchId! }),
+    enabled: !!batchId,
+  });
 
   const handleError = useCallback((error: unknown) => {
-    setIsLoading(false);
+    setIsLoadingVideo(false);
     setHasError(true);
     console.error('Error loading video:', error);
   }, []);
 
   const handleLoaded = useCallback(() => {
-    setIsLoading(false);
+    setIsLoadingVideo(false);
     console.log('Video loaded successfully');
   }, []);
 
@@ -27,15 +71,17 @@ const ResourceLecturePage = () => {
     let timeoutId: number;
 
     const initializePlayer = async () => {
-      if (!containerRef.current || !vimeoId) return;
+      if (!containerRef.current || !activeVimeoId) return;
 
       if (playerRef.current) {
         playerRef.current.destroy();
       }
 
       try {
+        const numericVimeoId = isNaN(Number(activeVimeoId)) ? activeVimeoId : Number(activeVimeoId);
+
         playerRef.current = new Player(containerRef.current, {
-          id: +vimeoId,
+          id: numericVimeoId as any,
           responsive: true,
           controls: true,
         });
@@ -43,9 +89,8 @@ const ResourceLecturePage = () => {
         playerRef.current.on("error", handleError);
         playerRef.current.on("loaded", handleLoaded);
 
-        // Timeout fallback
         timeoutId = window.setTimeout(() => {
-          setIsLoading(false);
+          setIsLoadingVideo(false);
         }, 10000);
       } catch (error) {
         handleError(error);
@@ -65,38 +110,200 @@ const ResourceLecturePage = () => {
         playerRef.current = null;
       }
     };
-  }, [vimeoId, handleError, handleLoaded]);
+  }, [activeVimeoId, handleError, handleLoaded]);
 
-  if (hasError) {
+  if (resourceLoading) {
     return (
-      <EmptyState
-        type="error"
-        title="Video failed to load"
-        description="There was an error loading the video. Please try again later."
-      />
+      <div className="container mx-auto p-6 max-w-5xl space-y-6 mt-20">
+        <Skeleton className="h-10 w-2/3 mx-auto" />
+        <Skeleton className="aspect-video w-full rounded-xl" />
+        <Skeleton className="h-24 w-full" />
+      </div>
+    );
+  }
+
+  if (!resource && !vimeoIdFromQuery) {
+    return (
+      <div className="mt-20">
+        <EmptyState
+          type="error"
+          title="Recording not found"
+          description="The video lecture you are looking for does not exist or has been removed."
+        />
+      </div>
     );
   }
 
   return (
-    <div className="w-ful mt-20">
-      <div className=' border-r-2 max-w-[1000px] p-6'>
+    <div className='container mx-auto mt-20 grid grid-cols-3 gap-8'>
+      {/* left side container for video player */}
+      <div className="col-span-2 space-y-8 border-r pr-8">
+        {/* Header Info */}
+        <div className="flex flex-col items-start justify-start gap-4">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            {resource?.title || 'Video Lecture'}
+          </h1>
+          <div className="flex items-center justify-start gap-6 text-sm text-muted-foreground">
+            {resource?.createdAt && (
+              <div className="flex items-center gap-1.5">
+                <Calendar className="h-4 w-4" />
+                <span>{new Date(resource.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })}</span>
+              </div>
+            )}
+            {resource?.duration && (
+              <div className="flex items-center gap-1.5">
+                <Clock className="h-4 w-4" />
+                <span>{resource.duration}</span>
+              </div>
+            )}
+          </div>
+        </div>
 
-     
-      <div
-        className="relative max-w-[1000px] w-full bg-black rounded-lg overflow-hidden shadow-lg"
-        style={{ aspectRatio: '16/9' }}
-      >
-        {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        {/* Video Player */}
+        <div
+          className="relative bg-black rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10"
+          style={{ aspectRatio: '16/9' }}
+        >
+          {activeVimeoId ? (
+            <>
+              {isLoadingVideo && !hasError && (
+                <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/50">
+                  <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                </div>
+              )}
+              {hasError && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center z-10 bg-black/80 text-white p-6 text-center">
+                  <AlertCircle className="h-12 w-12 text-destructive mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">Failed to load video</h3>
+                  <p className="text-sm text-muted-foreground max-w-md">
+                    There was an error loading the video recording. Please ensure you have access to this resource.
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-6 border-white/20 hover:bg-white/10 text-white"
+                    onClick={() => window.location.reload()}
+                  >
+                    Try Refreshing
+                  </Button>
+                </div>
+              )}
+              <div ref={containerRef} className="absolute inset-0" />
+            </>
+          ) : (
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground space-y-4">
+              <PlayCircle className="h-16 w-16 opacity-20" />
+              <p>No video source found for this resource</p>
+            </div>
+          )}
+        </div>
+
+        {/* Description Card */}
+        {resource?.description && (
+          <div className="py-6 border-t">
+            <h3 className="text-xl font-bold mb-4">About this Lecture</h3>
+            <p className="text-muted-foreground leading-relaxed text-lg whitespace-pre-wrap">
+              {resource.description}
+            </p>
           </div>
         )}
-        <div
-          ref={containerRef}
-          className="absolute inset-0"
-        />
+
+        {/* Notes Section */}
+        <div className="py-6 border-t">
+          <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
+            <FileText className="h-7 w-7 text-primary" />
+            Class Resources
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {notesLoading ? (
+              Array.from({ length: 2 }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)
+            ) : classNotes && classNotes.length > 0 ? (
+              classNotes.map((note) => (
+                <a
+                  key={note.id}
+                  href={note.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between p-5 rounded-2xl border bg-card hover:bg-accent hover:border-primary/30 transition-all group"
+                >
+                  <div className="flex items-center gap-4 overflow-hidden">
+                    <div className="h-12 w-12 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">
+                      <FileText className="h-6 w-6 text-red-500" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold truncate">{note.title}</p>
+                      <p className="text-xs text-muted-foreground font-medium">PDF Document</p>
+                    </div>
+                  </div>
+                  <Download className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+                </a>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground italic col-span-2">No additional resources available for this class.</p>
+            )}
+          </div>
+        </div>
       </div>
-       </div>
+
+      {/* list the classes that batches */}
+      <div className="col-span-1 space-y-6 pt-4 h-full flex flex-col">
+        <div className="flex items-center justify-between bg-accent/30 p-4 rounded-2xl border border-accent">
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
+            Batch Lectures
+          </h2>
+          <Badge variant="secondary" className="px-3 py-1 font-bold">
+            {batchRecordings?.length || 0}
+          </Badge>
+        </div>
+
+        <ScrollArea className="flex-1 pr-2">
+          <div className="space-y-4">
+            {batchRecordingsLoading ? (
+              Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-2xl" />)
+            ) : batchRecordings?.map((item) => (
+              <Link
+                key={item.id}
+                to={`/resources/lecture/${item.id}`}
+                className={cn(
+                  "flex gap-4 p-3 rounded-2xl transition-all group border-2",
+                  item.id === resourceId
+                    ? "bg-primary/10 border-primary ring-1 ring-primary/20 shadow-lg shadow-primary/10"
+                    : "hover:bg-accent/50 border-transparent hover:border-accent"
+                )}
+              >
+                <div className="relative aspect-video w-32 h-fit bg-muted rounded-xl overflow-hidden shrink-0 shadow-md">
+                  <img
+                    src={item.thumbnailUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=225&fit=crop'}
+                    alt={item.title}
+                    className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                  />
+                  {item.id === resourceId && (
+                    <div className="absolute inset-0 bg-primary/20 flex items-center justify-center text-primary backdrop-blur-[1px]">
+                      <PlayCircle className="h-10 w-10 animate-pulse" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-col justify-between py-1 min-w-0">
+                  <h4 className={cn(
+                    "text-sm font-bold line-clamp-2 leading-tight group-hover:text-primary transition-colors",
+                    item.id === resourceId ? "text-primary" : "text-foreground"
+                  )}>
+                    {item.title}
+                  </h4>
+                  <div className="flex items-center gap-4 text-[10px] text-muted-foreground font-semibold mt-2">
+                    <span className="flex items-center gap-1.5 shrink-0 bg-accent/20 px-2 py-0.5 rounded-full">
+                      <Calendar className="h-3 w-3" />
+                      {new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                    </span>
+                    {item.id !== resourceId && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </ScrollArea>
+      </div>
+
     </div>
   );
 };
