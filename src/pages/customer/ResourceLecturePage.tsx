@@ -8,7 +8,9 @@ import {
   Calendar,
   FileText,
   Download,
-  CheckCircle2
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import Player from '@vimeo/player';
 import { resourcesService } from '@/api';
@@ -27,6 +29,8 @@ const ResourceLecturePage = () => {
   const playerRef = useRef<Player | null>(null);
   const [hasError, setHasError] = useState(false);
   const [isLoadingVideo, setIsLoadingVideo] = useState(true);
+  const [recordingPage, setRecordingPage] = useState(1);
+  const pageSize = 10;
 
   // Fetch the specific resource (recording) details
   const { data: resource, isLoading: resourceLoading } = useQuery({
@@ -50,11 +54,19 @@ const ResourceLecturePage = () => {
   });
 
   // Fetch all recordings for this batch
-  const { data: batchRecordings, isLoading: batchRecordingsLoading } = useQuery({
-    queryKey: ['batch-recordings', batchId],
-    queryFn: () => resourcesService.getRecordings({ BatchId: batchId! }),
+  const { data: batchData, isLoading: batchRecordingsLoading } = useQuery({
+    queryKey: ['batch-recordings', batchId, recordingPage],
+    queryFn: () => resourcesService.getRecordingsPaginated({
+      BatchId: batchId!,
+      page: recordingPage,
+      pagesize: pageSize
+    }),
     enabled: !!batchId,
   });
+
+  const batchRecordings = batchData?.data;
+  const totalPages = batchData?.totalPages || 1;
+  const totalRecordings = batchData?.totalRows || 0;
 
   const handleError = useCallback((error: unknown) => {
     setIsLoadingVideo(false);
@@ -135,7 +147,7 @@ const ResourceLecturePage = () => {
   }
 
   return (
-    <div className='container mx-auto mt-20 grid grid-cols-3 gap-8'>
+    <div className='relative container mx-auto mt-20 grid grid-cols-3 gap-8'>
       {/* left side container for video player */}
       <div className="col-span-2 space-y-8 border-r pr-8">
         {/* Header Info */}
@@ -246,62 +258,92 @@ const ResourceLecturePage = () => {
       </div>
 
       {/* list the classes that batches */}
-      <div className="col-span-1 space-y-6 pt-4 h-full flex flex-col">
-        <div className="flex items-center justify-between bg-accent/30 p-4 rounded-2xl border border-accent">
+      <div className="col-span-1 space-y-6  border-2 h-[800px] rounded-2xl flex flex-col max-h-[calc(100vh-12rem)] sticky top-20">
+        <div className="flex items-center justify-between bg-accent/30 p-4 border-b border-accent">
           <h2 className="text-xl font-bold tracking-tight text-foreground">
             Batch Lectures
           </h2>
-          <Badge variant="secondary" className="px-3 py-1 font-bold">
-            {batchRecordings?.length || 0}
-          </Badge>
+
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary" className="px-3 py-1 font-bold">
+              {totalRecordings}
+            </Badge>
+            {totalPages > 1 && (
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setRecordingPage(p => Math.max(1, p - 1))}
+                  disabled={recordingPage === 1 || batchRecordingsLoading}
+                  className="h-8 w-8 p-0"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <span className="text-[10px] font-bold text-muted-foreground w-12 text-center">
+                  {recordingPage} / {totalPages}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setRecordingPage(p => Math.min(totalPages, p + 1))}
+                  disabled={recordingPage === totalPages || batchRecordingsLoading}
+                  className="h-8 w-8 p-0"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
 
-        <ScrollArea className="flex-1 pr-2">
-          <div className="space-y-4">
-            {batchRecordingsLoading ? (
-              Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-2xl" />)
-            ) : batchRecordings?.map((item) => (
-              <Link
-                key={item.id}
-                to={`/resources/lecture/${item.id}`}
-                className={cn(
-                  "flex gap-4 p-3 rounded-2xl transition-all group border-2",
-                  item.id === resourceId
-                    ? "bg-primary/10 border-primary ring-1 ring-primary/20 shadow-lg shadow-primary/10"
-                    : "hover:bg-accent/50 border-transparent hover:border-accent"
-                )}
-              >
-                <div className="relative aspect-video w-32 h-fit bg-muted rounded-xl overflow-hidden shrink-0 shadow-md">
-                  <img
-                    src={item.thumbnailUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=225&fit=crop'}
-                    alt={item.title}
-                    className="w-full h-full object-cover transition-transform group-hover:scale-105"
-                  />
-                  {item.id === resourceId && (
-                    <div className="absolute inset-0 bg-primary/20 flex items-center justify-center text-primary backdrop-blur-[1px]">
-                      <PlayCircle className="h-10 w-10 animate-pulse" />
-                    </div>
+        <div className='h-[700px] sticky top-20 px-2 overflow-hidden '>
+          <ScrollArea className="flex-1 pr-2 h-full">
+            <div className="space-y-4">
+              {batchRecordingsLoading ? (
+                Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-2xl" />)
+              ) : batchRecordings?.map((item) => (
+                <Link
+                  key={item.id}
+                  to={`/resources/lecture/${item.id}`}
+                  className={cn(
+                    "flex gap-4 p-1 rounded-2xl transition-all group border-2",
+                    item.id === resourceId
+                      ? "bg-primary/10 border-primary ring-1 ring-primary/20 shadow-lg shadow-primary/10"
+                      : "hover:bg-accent/50 border-transparent hover:border-accent"
                   )}
-                </div>
-                <div className="flex flex-col justify-between py-1 min-w-0">
-                  <h4 className={cn(
-                    "text-sm font-bold line-clamp-2 leading-tight group-hover:text-primary transition-colors",
-                    item.id === resourceId ? "text-primary" : "text-foreground"
-                  )}>
-                    {item.title}
-                  </h4>
-                  <div className="flex items-center gap-4 text-[10px] text-muted-foreground font-semibold mt-2">
-                    <span className="flex items-center gap-1.5 shrink-0 bg-accent/20 px-2 py-0.5 rounded-full">
-                      <Calendar className="h-3 w-3" />
-                      {new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                    </span>
-                    {item.id !== resourceId && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />}
+                >
+                  <div className="relative aspect-video w-32 h-fit bg-muted rounded-xl overflow-hidden shrink-0 shadow-md">
+                    <img
+                      src={item.thumbnailUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=225&fit=crop'}
+                      alt={item.title}
+                      className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                    />
+                    {item.id === resourceId && (
+                      <div className="absolute inset-0 bg-primary/20 flex items-center justify-center text-primary backdrop-blur-[1px]">
+                        <PlayCircle className="h-10 w-10 animate-pulse" />
+                      </div>
+                    )}
                   </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </ScrollArea>
+                  <div className="flex flex-col justify-between py-1 min-w-0">
+                    <h4 className={cn(
+                      "text-sm font-bold line-clamp-2 leading-tight group-hover:text-primary transition-colors",
+                      item.id === resourceId ? "text-primary" : "text-foreground"
+                    )}>
+                      {item.title}
+                    </h4>
+                    <div className="flex items-center gap-4 text-[10px] text-muted-foreground font-semibold mt-2">
+                      <span className="flex items-center gap-1.5 shrink-0 bg-accent/20 px-2 py-0.5 rounded-full">
+                        <Calendar className="h-3 w-3" />
+                        {new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                      </span>
+                      {item.id !== resourceId && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </ScrollArea>
+        </div>
       </div>
 
     </div>
