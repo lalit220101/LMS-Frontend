@@ -4,7 +4,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { RouterProvider } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
 import { router } from '@/routes';
-import { useAuthStore } from '@/store';
+import { useAuthStore, useUIStore } from '@/store';
 import './index.css';
 
 // Create a client
@@ -21,6 +21,7 @@ const queryClient = new QueryClient({
 function App() {
   const [isAuthInitialized, setIsAuthInitialized] = useState(false);
   const initialize = useAuthStore(state => state.initialize);
+  const theme = useUIStore(state => state.theme);
 
   useEffect(() => {
     // Initialize auth from cookies before rendering routes
@@ -36,6 +37,19 @@ function App() {
 
     initAuth();
   }, [initialize]);
+
+  // Sync theme with DOM
+  useEffect(() => {
+    const root = window.document.documentElement;
+    root.classList.remove('light', 'dark');
+
+    if (theme === 'system') {
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.classList.add(isDark ? 'dark' : 'light');
+    } else {
+      root.classList.add(theme);
+    }
+  }, [theme]);
 
   // Show loading spinner while initializing auth
   if (!isAuthInitialized) {

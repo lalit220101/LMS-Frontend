@@ -13,8 +13,24 @@ const CertificatesPage = () => {
     queryKey: ['certificates'],
     queryFn: async () => {
       const response = await certificatesService.getCertificates();
-      console.log('Certificates API response:', response);
-      return response.payload || [];
+
+      // The API returns a raw array or a payload property depending on the client implementation
+      // Based on the user's console log, it's a raw array
+      const data = (response as any).payload || response;
+
+      if (!Array.isArray(data)) return [];
+
+      return data.map((cert: any) => ({
+        id: cert.Id,
+        customerId: cert.CustId,
+        courseName: cert.Program || cert.Description,
+        batchId: cert.BatchId,
+        issuedAt: cert.IssueDate,
+        downloadUrl: cert.CertificateURL,
+        previewUrl: cert.CertificateURL,
+        type: cert.CertificateType?.toLowerCase() === 'completion' ? 'completion' :
+          cert.CertificateType?.toLowerCase() === 'achievement' ? 'achievement' : 'participation'
+      })) as Certificate[];
     },
   });
 
@@ -25,7 +41,7 @@ const CertificatesPage = () => {
 
   return (
     <div className="space-y-6 mt-20">
-      <PageHeader 
+      <PageHeader
         title="Certificates"
         description="View and download your earned certificates"
       />
@@ -34,7 +50,7 @@ const CertificatesPage = () => {
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
           <div className="flex">
-            <div className="flex-shrink-0">
+            <div className="shrink-0">
               <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
               </svg>
@@ -57,7 +73,7 @@ const CertificatesPage = () => {
           ))}
         </div>
       ) : certificates && certificates.length > 0 ? (
-        <motion.div 
+        <motion.div
           className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -69,15 +85,26 @@ const CertificatesPage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
             >
-              <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-                <div className="h-24 bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
-                  <Award className="h-12 w-12 text-primary-foreground" />
+              <Card className="overflow-hidden hover:shadow-lg transition-all group">
+                <div className="aspect-video relative overflow-hidden bg-muted flex items-center justify-center border-b">
+                  <img
+                    src={certificate.previewUrl}
+                    alt={certificate.courseName}
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                      (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+                    }}
+                  />
+                  <div className="flex items-center justify-center w-full h-full bg-linear-to-br from-primary/20 to-primary/5">
+                    <Award className="h-12 w-12 text-primary/40" />
+                  </div>
                 </div>
                 <CardContent className="p-4">
-                  <h3 className="font-semibold truncate">{certificate.courseName}</h3>
+                  <h3 className="font-semibold truncate group-hover:text-primary transition-colors">{certificate.courseName}</h3>
                   <p className="text-sm text-muted-foreground mb-2">
-                    {certificate.type === 'completion' ? 'Course Completion' : 
-                     certificate.type === 'achievement' ? 'Achievement' : 'Participation'}
+                    {certificate.type === 'completion' ? 'Course Completion' :
+                      certificate.type === 'achievement' ? 'Achievement' : 'Participation'}
                   </p>
                   <p className="text-xs text-muted-foreground mb-4">
                     Issued on {new Date(certificate.issuedAt).toLocaleDateString()}

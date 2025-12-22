@@ -19,28 +19,28 @@ interface ModalState {
 interface UIState {
   // Theme
   theme: Theme;
-  
+
   // Sidebar
   sidebar: SidebarState;
-  
+
   // Modal
   modal: ModalState;
-  
+
   // Loading states
   globalLoading: boolean;
   pageLoading: boolean;
-  
+
   // Mobile
   isMobile: boolean;
-  
+
   // Search
   searchQuery: string;
   isSearchOpen: boolean;
-  
+
   // Actions - Theme
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
-  
+
   // Actions - Sidebar
   openSidebar: () => void;
   closeSidebar: () => void;
@@ -48,25 +48,25 @@ interface UIState {
   collapseSidebar: () => void;
   expandSidebar: () => void;
   setActiveItem: (item: string | null) => void;
-  
+
   // Actions - Modal
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   openModal: (type: string, data?: Record<string, any>) => void;
   closeModal: () => void;
-  
+
   // Actions - Loading
   setGlobalLoading: (loading: boolean) => void;
   setPageLoading: (loading: boolean) => void;
-  
+
   // Actions - Mobile
   setIsMobile: (isMobile: boolean) => void;
-  
+
   // Actions - Search
   setSearchQuery: (query: string) => void;
   openSearch: () => void;
   closeSearch: () => void;
   toggleSearch: () => void;
-  
+
   // Reset
   reset: () => void;
 }
@@ -98,17 +98,7 @@ export const useUIStore = create<UIState>()(
       // Theme actions
       setTheme: (theme) => {
         set({ theme });
-        // Apply theme to document
-        const root = window.document.documentElement;
-        root.classList.remove('light', 'dark');
-        if (theme === 'system') {
-          const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light';
-          root.classList.add(systemTheme);
-        } else {
-          root.classList.add(theme);
-        }
+        updateThemeDOM(theme);
       },
 
       toggleTheme: () => {
@@ -198,6 +188,21 @@ export const useUIStore = create<UIState>()(
     }
   )
 );
+
+// Helpers
+const updateThemeDOM = (theme: Theme) => {
+  if (typeof window === 'undefined') return;
+
+  const root = window.document.documentElement;
+  root.classList.remove('light', 'dark');
+
+  if (theme === 'system') {
+    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.classList.add(isDark ? 'dark' : 'light');
+  } else {
+    root.classList.add(theme);
+  }
+};
 
 // Selectors
 export const selectTheme = (state: UIState) => state.theme;

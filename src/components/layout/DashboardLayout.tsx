@@ -7,9 +7,10 @@ import {
 } from '@/components/ui/sidebar';
 import { Sidebar } from './Sidebar';
 import { TopNavbar } from './TopNavbar';
+import { useUIStore } from '@/store';
 
 // Hook to check if component is mounted (SSR-safe)
-const subscribe = () => () => {};
+const subscribe = () => () => { };
 const getSnapshot = () => true;
 const getServerSnapshot = () => false;
 
@@ -19,13 +20,24 @@ const useIsMounted = () => {
 
 const DashboardLayout = () => {
   const isMounted = useIsMounted();
+  const sidebar = useUIStore((state) => state.sidebar);
+  const collapseSidebar = useUIStore((state) => state.collapseSidebar);
+  const expandSidebar = useUIStore((state) => state.expandSidebar);
 
   if (!isMounted) {
     return null;
   }
 
+  const handleOpenChange = (open: boolean) => {
+    if (open) {
+      expandSidebar();
+    } else {
+      collapseSidebar();
+    }
+  };
+
   return (
-    <SidebarProvider>
+    <SidebarProvider open={!sidebar.isCollapsed} onOpenChange={handleOpenChange}>
       <div className="min-h-screen bg-background flex w-full">
         {/* Sidebar */}
         <Sidebar />
