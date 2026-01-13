@@ -3,12 +3,9 @@ import {
     Rocket,
     ExternalLink,
     Sparkles,
-    Trophy,
     Briefcase,
-    Users,
     Star,
     Code,
-    TrendingUp,
     Upload
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
