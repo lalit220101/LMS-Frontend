@@ -8,9 +8,10 @@ import {
   Bell,
   Briefcase,
   Wallet,
-  User, 
-  ShoppingCart, 
+  User,
+  ShoppingCart,
   FolderOpen,
+  Rocket,
 } from 'lucide-react';
 import {
   Sidebar as SidebarComponent,
@@ -34,7 +35,13 @@ interface NavItem {
   href: string;
   icon: React.ElementType;
   badge?: number | string;
+  isHighlight?: boolean;
 }
+
+// Highlighted items
+const highlightNavItems: NavItem[] = [
+  { title: 'Buildrx', href: ROUTES.CUSTOMER.BUILDRX, icon: Rocket, badge: 'NEW', isHighlight: true },
+];
 
 const mainNavItems: NavItem[] = [
   { title: 'Dashboard', href: ROUTES.CUSTOMER.DASHBOARD, icon: LayoutDashboard },
@@ -101,6 +108,36 @@ export function Sidebar() {
       </SidebarHeader>
 
       <SidebarContent>
+        {/* Highlights */}
+        <SidebarGroup>
+          {/* <SidebarGroupLabel>✨ Highlights</SidebarGroupLabel> */}
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {highlightNavItems.map((item) => {
+                const isActive = location.pathname === item.href;
+                const Icon = item.icon;
+                return (
+                  <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton asChild isActive={isActive} className="bg-primary/10 hover:bg-primary/20 border border-primary/20">
+                      <Link to={item.href}>
+                        <Icon className="text-primary" />
+                        <span className="font-medium">{item.title}</span>
+                        {item.badge && (
+                          <Badge variant="default" className="ml-auto h-5 px-1.5 text-xs bg-primary text-primary-foreground">
+                            {item.badge}
+                          </Badge>
+                        )}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator />
+
         {/* Main Navigation */}
         <SidebarGroup>
           <SidebarGroupLabel>Learning</SidebarGroupLabel>
