@@ -80,6 +80,9 @@ export const ROUTES = {
     EXPLORE: '/explore',
     COURSE_DETAIL: '/courses/:courseId',
     WORKSHOP_DETAIL: '/workshops/:workshopId',
+
+    // Buildrx
+    BUILDRX: '/buildrx',
   },
 
   // Mentor routes
