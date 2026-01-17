@@ -99,7 +99,7 @@ export const authService = {
           payload: response.data,
         };
       }
-      
+
       return {
         success: false,
         errorMessage: response.data?.message || 'OTP verification failed',
@@ -128,9 +128,9 @@ export const authService = {
       CallingCode: parseInt(callingCode), // Convert to number
       Mobile: mobile,
     };
-    
+
     const response = await apiClient.post<CustomerLoginResponse>(
-      API_ENDPOINTS.AUTH.CUSTOMER_LOGIN, 
+      API_ENDPOINTS.AUTH.CUSTOMER_LOGIN,
       payload
     );
 
@@ -161,10 +161,10 @@ export const authService = {
     const response = await apiClient.get<CustomerDetailsResponse>(
       API_ENDPOINTS.CUSTOMER.DETAILS(custId)
     );
-    
+
     // The response is the customer data directly
     const data = response.data;
-    
+
     if (!data || !data.CustId) {
       return {
         success: false,
@@ -186,7 +186,7 @@ export const authService = {
       isActive: data.Active !== false,
       batches: data.Batches || [],
     };
-    
+
     return {
       success: true,
       payload: authInfo,
@@ -200,7 +200,7 @@ export const authService = {
   async customerLogout(custId: number): Promise<ApiResponse<null>> {
 
     await apiClient.patch(API_ENDPOINTS.AUTH.CUSTOMER_LOGIN, { CustId: custId });
-    
+
     return {
       success: true,
       payload: null,
@@ -228,6 +228,76 @@ export const authService = {
   async mentorLogin(email: string, password: string): Promise<ApiResponse<{ MentorId: number; Bearer: string }>> {
 
     const response = await apiClient.post(API_ENDPOINTS.AUTH.MENTOR_LOGIN, { email, password });
+
+    return {
+      success: true,
+      payload: response.data,
+    };
+  },
+
+  /**
+   * Get list of universities for login dropdown
+   * Backend: GET /Organisation/Universities/
+   */
+  async getUniversities(): Promise<ApiResponse<Array<{
+    Id: string;
+    Code: string;
+    Name: string;
+    Logo: string | null;
+  }>>> {
+    try {
+      const response = await apiClient.get(API_ENDPOINTS.AUTH.UNIVERSITIES);
+
+      return {
+        success: true,
+        payload: response.data || [],
+      };
+    } catch (error) {
+      console.error('🏫 Error fetching universities:', error);
+      return {
+        success: false,
+        errorMessage: 'Failed to fetch universities',
+        payload: [],
+      };
+    }
+  },
+
+  /**
+   * Authenticate with university context
+   * Backend: POST /auth/university/
+   */
+  async authenticateWithUniversity(
+    callingCode: string,
+    mobile: string,
+    universityCode: string
+  ): Promise<ApiResponse<{
+    CustId: number;
+    Bearer: string;
+    universityContext: {
+      universityId: string;
+      universityName: string;
+      universityCode: string;
+      enrollmentNumber?: string;
+      department?: string;
+    };
+  }>> {
+    const payload = {
+      CallingCode: parseInt(callingCode),
+      Mobile: mobile,
+      universityCode,
+    };
+
+    const response = await apiClient.post(
+      API_ENDPOINTS.AUTH.UNIVERSITY_LOGIN,
+      payload
+    );
+
+    if (!response.data || typeof response.data !== 'object') {
+      return {
+        success: false,
+        errorMessage: 'Invalid response from server',
+      };
+    }
 
     return {
       success: true,

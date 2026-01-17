@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, Clock, ArrowRight } from 'lucide-react';
+import { Calendar, Clock, ArrowRight, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,7 +15,7 @@ import type { Class } from '@/types';
 import { ROUTES } from '@/routes';
 
 const DashboardPage = () => {
-  const { customer } = useAuthStore();
+  const { customer, user } = useAuthStore();
   const { setBatches, selectedBatchId } = useBatchStore();
 
   // Fetch dashboard stats
@@ -100,6 +100,50 @@ const DashboardPage = () => {
         title={`Welcome back, ${customer?.name || 'Student'}!`}
         description="Here's what's happening with your learning journey"
       />
+
+      {/* University Information Banner - Only shown for university authenticated users */}
+      {user?.authSource === 'UNIVERSITY' && user?.universityContext && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <Card className="border-primary/20 bg-linear-to-r from-primary/5 via-primary/10 to-primary/5">
+            <CardContent className="px-4">
+              <div className="flex items-start gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <GraduationCap className="h-6 w-6" />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h3 className="text-lg font-semibold">{user.universityContext.universityName}</h3>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
+                      {user.universityContext.universityCode}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+                    {user.universityContext.enrollmentNumber && (
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-medium">Enrollment:</span>
+                        <span>{user.universityContext.enrollmentNumber}</span>
+                      </div>
+                    )}
+                    {user.universityContext.department && (
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-medium">Department:</span>
+                        <span>{user.universityContext.department}</span>
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    You're accessing content exclusive to {user.universityContext.universityName} students
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
 
       {/* Stats Grid */}
       <motion.div

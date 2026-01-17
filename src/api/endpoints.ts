@@ -6,11 +6,15 @@ export const API_ENDPOINTS = {
   AUTH: {
     // Customer auth - POST to login, PATCH to logout
     CUSTOMER_LOGIN: '/auth/customer/',
+    // University auth - POST to login with university context
+    UNIVERSITY_LOGIN: '/auth/university/',
     // Session validation
     VALIDATE: '/session/validate/',
     // Mentor auth
     MENTOR_LOGIN: '/auth/mentor/',
     MENTOR_CURRENT: '/Session/currentMentor',
+    // Get list of universities for login dropdown
+    UNIVERSITIES: '/Organisation/Universities/',
   },
 
   // Customer (v2 endpoints prioritized)

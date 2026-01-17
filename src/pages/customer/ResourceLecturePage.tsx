@@ -76,7 +76,6 @@ const ResourceLecturePage = () => {
 
   const handleLoaded = useCallback(() => {
     setIsLoadingVideo(false);
-    console.log('Video loaded successfully');
   }, []);
 
   useEffect(() => {

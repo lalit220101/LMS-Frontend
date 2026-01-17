@@ -55,7 +55,7 @@ const LoginPage = () => {
     try {
       // For development mode, skip OTP API and redirect directly
       if (import.meta.env.DEV && import.meta.env.VITE_SKIP_OTP === 'true') {
-const searchQuery = new URLSearchParams({
+        const searchQuery = new URLSearchParams({
           m: btoa(data.phone),
           cd: btoa(countryCode),
         });
@@ -65,9 +65,9 @@ const searchQuery = new URLSearchParams({
 
       // Send OTP
       const response = await authService.sendOTP(countryCode, data.phone);
-       if (response.success) {
+      if (response.success) {
         toast.success('OTP sent successfully to your WhatsApp!');
-        
+
         // Navigate to OTP page with encoded phone and country code
         const searchQuery = new URLSearchParams({
           m: btoa(data.phone),
@@ -187,6 +187,17 @@ const searchQuery = new URLSearchParams({
               className="font-medium text-primary hover:underline"
             >
               Login here
+            </Link>
+          </p>
+
+          {/* University login link */}
+          <p className="text-center text-sm text-muted-foreground mt-2">
+            University Student?{' '}
+            <Link
+              to={ROUTES.AUTH.UNIVERSITY_LOGIN}
+              className="font-medium text-primary hover:underline"
+            >
+              Login with your university
             </Link>
           </p>
         </CardContent>

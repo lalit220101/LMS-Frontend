@@ -74,6 +74,14 @@ export const useAuthStore = create<AuthState>()(
         await setAuthCookie('AUTH_CUSTID', user.custId.toString());
         await setAuthCookie('AUTH_INFO', JSON.stringify(customer));
 
+        // Store auth source and university context if present
+        if (user.authSource) {
+          await setAuthCookie('AUTH_SOURCE', user.authSource);
+        }
+        if (user.universityContext) {
+          await setAuthCookie('UNIVERSITY_CONTEXT', JSON.stringify(user.universityContext));
+        }
+
         set({
           user,
           customer,
@@ -104,14 +112,18 @@ export const useAuthStore = create<AuthState>()(
 
       initialize: async () => {
         try {
-          const [token, custId, authInfo] = await Promise.all([
+          const [token, custId, authInfo, authSource, universityContext] = await Promise.all([
             getAuthCookie('AUTH_TOKEN'),
             getAuthCookie('AUTH_CUSTID'),
             getAuthCookie('AUTH_INFO'),
+            getAuthCookie('AUTH_SOURCE'),
+            getAuthCookie('UNIVERSITY_CONTEXT'),
           ]);
 
           if (token && custId && authInfo) {
             const customerData = JSON.parse(authInfo);
+            const parsedUniversityContext = universityContext ? JSON.parse(universityContext) : undefined;
+
             const user: User = {
               id: parseInt(custId),
               custId: parseInt(custId),
@@ -123,11 +135,17 @@ export const useAuthStore = create<AuthState>()(
               isActive: customerData.isActive,
               createdAt: '',
               updatedAt: '',
+              authSource: (authSource as any) || 'NORMAL',
+              universityContext: parsedUniversityContext,
             };
 
             set({
               user,
-              customer: customerData,
+              customer: {
+                ...customerData,
+                authSource: (authSource as any) || 'NORMAL',
+                universityContext: parsedUniversityContext,
+              },
               accessToken: token,
               isAuthenticated: true,
               role: 'Customer',

@@ -1,8 +1,8 @@
 import { motion } from 'motion/react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { 
-  Calendar, Clock, User, 
+import {
+  Calendar, Clock, User,
   BookOpen, ArrowLeft, ExternalLink,
   Video, Play
 } from 'lucide-react';
@@ -103,8 +103,6 @@ const ClassDetailPage = () => {
       </div>
     );
   }
-
-  console.log('Class Details:', classDetails);
 
   if (!classDetails) {
     return (

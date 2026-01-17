@@ -25,8 +25,6 @@ const JobDetailPage = () => {
     enabled: !!jobId,
   });
 
-  console.log('Job Details:', job);
-
   if (isLoading) {
     return (
       <div className="space-y-6">

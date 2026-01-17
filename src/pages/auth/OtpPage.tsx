@@ -17,13 +17,15 @@ const OtpPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { login } = useAuthStore();
-  
-  // Decode phone and country code from URL params
+
+  // Decode phone, country code, and university code from URL params
   const encodedPhone = searchParams.get('m');
   const encodedCountryCode = searchParams.get('cd');
+  const encodedUniversityCode = searchParams.get('uc'); // University code for university login
   const phone = encodedPhone ? atob(encodedPhone) : '';
   const countryCode = encodedCountryCode ? atob(encodedCountryCode) : '91';
-  
+  const universityCode = encodedUniversityCode ? atob(encodedUniversityCode) : null;
+
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [isLoading, setIsLoading] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -33,9 +35,9 @@ const OtpPage = () => {
   // Redirect if no phone number in URL
   useEffect(() => {
     if (!phone || !countryCode) {
-navigate(ROUTES.AUTH.LOGIN);
+      navigate(universityCode ? ROUTES.AUTH.UNIVERSITY_LOGIN : ROUTES.AUTH.LOGIN);
     }
-  }, [phone, countryCode, navigate]);
+  }, [phone, countryCode, universityCode, navigate]);
 
   // Resend timer countdown
   useEffect(() => {
@@ -98,7 +100,7 @@ navigate(ROUTES.AUTH.LOGIN);
     try {
       // For development mode, skip OTP verification
       if (import.meta.env.DEV && import.meta.env.VITE_SKIP_OTP === 'true') {
-await fetchAuthTokens();
+        await fetchAuthTokens();
         return;
       }
       const verifyResponse = await authService.verifyOTP(countryCode, phone, otpValue);
@@ -121,21 +123,43 @@ await fetchAuthTokens();
   };
 
   const fetchAuthTokens = async () => {
-setIsLoading(true);
+    setIsLoading(true);
 
     try {
-      // Call backend /auth/customer with Mobile and CallingCode
-      const authResponse = await authService.authenticateCustomer(countryCode, phone);
-      if (!authResponse.success || !authResponse.payload) {
-        toast.error(authResponse.errorMessage || 'Authentication failed');
-        setIsLoading(false);
-        return;
+      // Check if this is a university login
+      if (universityCode) {
+        // Call university authentication endpoint
+        const authResponse = await authService.authenticateWithUniversity(
+          countryCode,
+          phone,
+          universityCode
+        );
+
+        if (!authResponse.success || !authResponse.payload) {
+          toast.error(authResponse.errorMessage || 'University authentication failed');
+          setIsLoading(false);
+          return;
+        }
+
+        const { CustId, Bearer, universityContext } = authResponse.payload;
+
+        // Fetch customer details and login with university context
+        await fetchUserDetailsAndLogin(CustId, Bearer, 'UNIVERSITY', universityContext);
+      } else {
+        // Normal customer authentication
+        const authResponse = await authService.authenticateCustomer(countryCode, phone);
+
+        if (!authResponse.success || !authResponse.payload) {
+          toast.error(authResponse.errorMessage || 'Authentication failed');
+          setIsLoading(false);
+          return;
+        }
+
+        const { CustId, Bearer } = authResponse.payload;
+
+        // Fetch customer details and login
+        await fetchUserDetailsAndLogin(CustId, Bearer, 'NORMAL');
       }
-
-      const { CustId, Bearer } = authResponse.payload;
-
-      // Step 3: Fetch customer details and login
-      await fetchUserDetailsAndLogin(CustId, Bearer);
     } catch (error) {
       console.error('🎫 OTP Page: Error authenticating', error);
       toast.error('Authentication failed. Please try again.');
@@ -143,7 +167,18 @@ setIsLoading(true);
     }
   };
 
-  const fetchUserDetailsAndLogin = async (custId: number, bearer: string) => {
+  const fetchUserDetailsAndLogin = async (
+    custId: number,
+    bearer: string,
+    authSource: 'NORMAL' | 'UNIVERSITY' = 'NORMAL',
+    universityContext?: {
+      universityId: string;
+      universityName: string;
+      universityCode: string;
+      enrollmentNumber?: string;
+      department?: string;
+    }
+  ) => {
 
     try {
       const customerResponse = await authService.getCustomerDetails(custId);
@@ -168,6 +203,8 @@ setIsLoading(true);
         isActive: customerInfo.isActive,
         createdAt: '',
         updatedAt: '',
+        authSource,
+        universityContext,
       };
 
       const customer = {
@@ -180,6 +217,8 @@ setIsLoading(true);
         isActive: customerInfo.isActive,
         createdAt: '',
         updatedAt: '',
+        authSource,
+        universityContext,
       };
 
       // Login using auth store (this will store in cookies)
@@ -191,14 +230,15 @@ setIsLoading(true);
         role: 'Customer',
       });
 
-      console.log('✅ OTP Page: Login complete, cookies set');
-      
+
       // Verify cookies were set
       const { getAuthCookie } = await import('@/utils/cookies');
       const storedToken = await getAuthCookie('AUTH_TOKEN');
       console.log('🔍 OTP Page: Verifying stored token', { hasToken: !!storedToken });
 
-      toast.success('Login successful!');
+      toast.success(universityContext
+        ? `Welcome to ${universityContext.universityName}!`
+        : 'Login successful!');
       navigate(ROUTES.CUSTOMER.DASHBOARD);
     } catch (error) {
       console.error('👤 OTP Page: Error fetching user details', error);
@@ -208,11 +248,11 @@ setIsLoading(true);
     }
   };
 
-  const handleResendOTP = async () => { 
-    
+  const handleResendOTP = async () => {
+
     try {
       const response = await authService.sendOTP(countryCode, phone);
-      
+
       if (response.success) {
         toast.success('OTP sent successfully!');
         setResendTimer(RESEND_TIMER_SECONDS);
@@ -245,8 +285,8 @@ setIsLoading(true);
             <span className="block">OTP has been sent to you on WhatsApp.</span>
             <span className="flex items-center gap-2">
               <span className="font-medium tracking-wider">{maskPhoneNumber()}</span>
-              <Link 
-                to={ROUTES.AUTH.LOGIN}
+              <Link
+                to={universityCode ? ROUTES.AUTH.UNIVERSITY_LOGIN : ROUTES.AUTH.LOGIN}
                 className="text-primary hover:underline inline-flex items-center gap-1 text-xs"
               >
                 Edit <Edit2 className="h-3 w-3" />
@@ -321,7 +361,7 @@ setIsLoading(true);
             {/* Back to login */}
             <Button
               variant="ghost"
-              onClick={() => navigate(ROUTES.AUTH.LOGIN)}
+              onClick={() => navigate(universityCode ? ROUTES.AUTH.UNIVERSITY_LOGIN : ROUTES.AUTH.LOGIN)}
               className="w-full"
               disabled={isVerifying || isLoading}
             >

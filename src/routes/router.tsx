@@ -21,6 +21,7 @@ const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
 const SignupPage = lazy(() => import('@/pages/auth/SignupPage'));
 const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
 const OtpPage = lazy(() => import('@/pages/auth/OtpPage'));
+const UniversityLoginPage = lazy(() => import('@/pages/auth/UniversityLoginPage'));
 
 // Lazy load customer pages
 const DashboardPage = lazy(() => import('@/pages/customer/DashboardPage'));
@@ -89,6 +90,10 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.AUTH.OTP,
         element: <SuspenseWrapper><OtpPage /></SuspenseWrapper>,
+      },
+      {
+        path: ROUTES.AUTH.UNIVERSITY_LOGIN,
+        element: <SuspenseWrapper><UniversityLoginPage /></SuspenseWrapper>,
       },
     ],
   },

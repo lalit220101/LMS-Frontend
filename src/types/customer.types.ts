@@ -1,4 +1,6 @@
 // Customer Related Types
+import type { AuthSource, UniversityContext } from './auth.types';
+
 export interface Customer {
   id: number;
   custId: number;
@@ -9,6 +11,8 @@ export interface Customer {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  authSource?: AuthSource;
+  universityContext?: UniversityContext;
 }
 
 export interface CustomerStatus {

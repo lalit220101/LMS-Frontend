@@ -11,6 +11,7 @@ export const ROUTES = {
     RESET_PASSWORD: '/reset-password',
     VERIFY_EMAIL: '/verify-email',
     OTP: '/otp',
+    UNIVERSITY_LOGIN: '/university/login',
   },
 
   // Customer routes

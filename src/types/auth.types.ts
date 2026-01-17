@@ -1,5 +1,14 @@
 // User and Authentication Types
 export type UserRole = 'Customer' | 'Mentor' | 'Admin';
+export type AuthSource = 'NORMAL' | 'UNIVERSITY' | 'SSO';
+
+export interface UniversityContext {
+  universityId: string;
+  universityName: string;
+  universityCode: string;
+  enrollmentNumber?: string;
+  department?: string;
+}
 
 export interface User {
   id: number;
@@ -12,6 +21,8 @@ export interface User {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  authSource?: AuthSource;
+  universityContext?: UniversityContext;
 }
 
 export interface AuthInfo {

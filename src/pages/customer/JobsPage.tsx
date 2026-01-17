@@ -2,26 +2,53 @@ import { motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
 import { Briefcase, MapPin, Clock, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageHeader, EmptyState } from '@/components/common';
 import { jobsService } from '@/api';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES, generateRoute } from '@/routes';
 import type { Job } from '@/types';
 
 const JobsPage = () => {
   const navigate = useNavigate();
-  const { data: jobs, isLoading } = useQuery({
-    queryKey: ['jobs', 1, 20], // page 1, pageSize 20
+  const [selectedType, setSelectedType] = useState<string | undefined>(undefined);
+  const [selectedLocation, setSelectedLocation] = useState<string | undefined>(undefined);
+  const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
+
+  // Fetch filter options from backend
+  const { data: filterOptions } = useQuery({
+    queryKey: ['jobs', 'filters'],
     queryFn: async () => {
-      const response = await jobsService.getJobs({ page: 1, pageSize: 20 });
-      return response || [];
+      return await jobsService.getJobFilters();
     },
   });
 
-  console.log('Jobs Data:', jobs);
+  const jobsQueryKey = ['jobs', 1, 20, selectedType, selectedLocation, selectedCategory];
+
+  const { data: jobs, isLoading } = useQuery({
+    queryKey: jobsQueryKey,
+    queryFn: async () => {
+  const params: Record<string, unknown> = { page: 1, pageSize: 20 };
+      if (selectedType) params.JobType = selectedType;
+      if (selectedLocation) params.Location = selectedLocation;
+      if (selectedCategory) params.Category = selectedCategory;
+      const response = await jobsService.getJobs(params);
+      return response || [];
+    },
+    enabled: true,
+  });
+
 
   if (isLoading) {
     return (
@@ -42,6 +69,88 @@ const JobsPage = () => {
         title="Job Opportunities"
         description="Explore career opportunities"
       />
+
+      {/* Filters bar: Job Type / Location / Category (uses dropdown-menu UI) */}
+      <div className="flex flex-wrap items-center gap-4 mt-4 mb-6">
+        <div className="flex items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                className="h-9 px-3 text-sm"
+                disabled={!filterOptions?.jobTypes || filterOptions.jobTypes.length === 0}
+              >
+                {selectedType ?? 'All'}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="bottom" align="start" className="min-w-48">
+              <DropdownMenuLabel>Job Type</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setSelectedType(undefined)}>All</DropdownMenuItem>
+              {filterOptions?.jobTypes?.map((t: string) => (
+                <DropdownMenuItem key={t} onClick={() => setSelectedType(t)}>{t}</DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                className="h-9 px-3 text-sm"
+                disabled={!filterOptions?.locations || filterOptions.locations.length === 0}
+              >
+                {selectedLocation ?? 'All'}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="bottom" align="start" className="min-w-48">
+              <DropdownMenuLabel>Location</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setSelectedLocation(undefined)}>All</DropdownMenuItem>
+              {filterOptions?.locations?.map((l: string) => (
+                <DropdownMenuItem key={l} onClick={() => setSelectedLocation(l)}>{l}</DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                className="h-9 px-3 text-sm"
+                disabled={!filterOptions?.categories || filterOptions.categories.length === 0}
+              >
+                {selectedCategory ?? 'All'}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="bottom" align="start" className="min-w-48">
+              <DropdownMenuLabel>Category</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setSelectedCategory(undefined)}>All</DropdownMenuItem>
+              {filterOptions?.categories?.map((c: string) => (
+                <DropdownMenuItem key={c} onClick={() => setSelectedCategory(c)}>{c}</DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <div className="ml-auto">
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setSelectedType(undefined);
+              setSelectedLocation(undefined);
+              setSelectedCategory(undefined);
+            }}
+          >
+            Clear
+          </Button>
+        </div>
+      </div>
 
       {jobs && jobs.length > 0 ? (
         <motion.div 

@@ -64,7 +64,6 @@ const AssignmentsPage = () => {
     assignment.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  console.log('Filtered Assignments:', filteredAssignments);
 
   const sortOptions = [
     { value: 'title' as const, label: 'Title' },
@@ -84,7 +83,7 @@ const AssignmentsPage = () => {
 
   return (
     <div className="space-y-6 mt-10">
-      <PageHeader 
+      <PageHeader
         title="Assignments"
         description="View and submit your assignments"
       />
@@ -110,7 +109,7 @@ const AssignmentsPage = () => {
             />
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           </div>
-          
+
           {/* Sort Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -155,8 +154,8 @@ const AssignmentsPage = () => {
 
       {/* Assignments Grid/List */}
       {(isLoading || isFetching) ? (
-        <div className={viewMode === 'grid' 
-          ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3' 
+        <div className={viewMode === 'grid'
+          ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3'
           : 'space-y-4'
         }>
           {Array.from({ length: 6 }).map((_, i) => (
@@ -169,9 +168,9 @@ const AssignmentsPage = () => {
         </div>
       ) : filteredAssignments.length > 0 ? (
         <>
-          <motion.div 
-            className={viewMode === 'grid' 
-              ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3' 
+          <motion.div
+            className={viewMode === 'grid'
+              ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3'
               : 'space-y-4'
             }
             initial={{ opacity: 0 }}
@@ -184,7 +183,7 @@ const AssignmentsPage = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
               >
-                <AssignmentCard 
+                <AssignmentCard
                   assignment={assignment}
                   variant={viewMode === 'list' ? 'compact' : 'default'}
                 />
@@ -206,14 +205,14 @@ const AssignmentsPage = () => {
           icon={<FileText className="h-8 w-8" />}
           title="No assignments found"
           description={
-            searchQuery 
-              ? "Try adjusting your search query" 
+            searchQuery
+              ? "Try adjusting your search query"
               : !selectedBatchId
-              ? "Please select a batch to view assignments"
-              : "No assignments available at the moment"
+                ? "Please select a batch to view assignments"
+                : "No assignments available at the moment"
           }
           action={
-            searchQuery 
+            searchQuery
               ? { label: 'Clear search', onClick: () => setSearchQuery('') }
               : undefined
           }

@@ -46,11 +46,11 @@ export const customerService = {
   async uploadProfilePicture(file: File): Promise<ApiResponse<{ url: string }>> {
     const custId = getCustId();
     const formData = new FormData();
-    
+
     // Backend expects payload as array (even empty for file uploads)
     formData.append('payload', JSON.stringify([{}]));
     formData.append('ProfilePicture', file);
-    
+
     const response = await apiClient.post(API_ENDPOINTS.CUSTOMER.PROFILE_PICTURE(custId), formData, {
       headers: {
         'Content-Type': 'multipart/form-data',

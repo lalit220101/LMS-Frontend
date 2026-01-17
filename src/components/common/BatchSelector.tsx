@@ -32,7 +32,7 @@ export const BatchSelector = () => {
 
   return (
     <DropdownMenu>
-        
+
       <DropdownMenuTrigger asChild>
         <Button
           variant="default"

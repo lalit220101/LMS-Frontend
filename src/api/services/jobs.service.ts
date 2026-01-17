@@ -69,6 +69,24 @@ export const jobsService = {
     return response.data.map(transformJobData);
   },
 
+  /**
+   * Fetch available filter options for jobs (job types, locations, categories)
+   */
+  async getJobFilters(): Promise<{ jobTypes: string[]; locations: string[]; categories: string[] }>{
+    // Call the three backend endpoints in parallel and merge results.
+    const [typesRes, locRes, catRes] = await Promise.all([
+      apiClient.get(API_ENDPOINTS.JOBS.FILTER_TYPES),
+      apiClient.get(API_ENDPOINTS.JOBS.FILTER_LOCATIONS),
+      apiClient.get(API_ENDPOINTS.JOBS.FILTER_CATEGORIES),
+    ]);
+
+    return {
+      jobTypes: (typesRes.data?.jobTypes as string[]) || [],
+      locations: (locRes.data?.locations as string[]) || [],
+      categories: (catRes.data?.categories as string[]) || [],
+    };
+  },
+
   async getJobDetails(id: string | number): Promise<Job> {
     // Since there might not be a separate details endpoint, fetch from the list and filter by ID
     const allJobs = await this.getJobs();

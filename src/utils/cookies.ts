@@ -60,4 +60,6 @@ export const clearAuthCookies = async () => {
   await removeAuthCookie("AUTH_TOKEN");
   await removeAuthCookie("AUTH_CUSTID");
   await removeAuthCookie("AUTH_INFO");
+  await removeAuthCookie("AUTH_SOURCE");
+  await removeAuthCookie("UNIVERSITY_CONTEXT");
 };
