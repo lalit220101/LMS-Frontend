@@ -95,6 +95,15 @@ export const useAuthStore = create<AuthState>()(
 
       logout: async () => {
         await clearAuthCookies();
+
+        // Clear batch store to prevent data persistence across sessions
+        try {
+          const { useBatchStore } = await import('./batch.store');
+          useBatchStore.getState().clearBatches();
+        } catch (error) {
+          console.error('Failed to clear batch store on logout:', error);
+        }
+
         set(initialState);
       },
 

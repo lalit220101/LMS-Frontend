@@ -191,7 +191,7 @@ const LoginPage = () => {
           </p>
 
           {/* University login link */}
-          <p className="text-center text-sm text-muted-foreground mt-2">
+          {/* <p className="text-center text-sm text-muted-foreground mt-2">
             University Student?{' '}
             <Link
               to={ROUTES.AUTH.UNIVERSITY_LOGIN}
@@ -199,7 +199,7 @@ const LoginPage = () => {
             >
               Login with your university
             </Link>
-          </p>
+          </p> */}
         </CardContent>
       </Card>
     </div>
