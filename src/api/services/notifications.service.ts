@@ -25,12 +25,37 @@ export interface NotificationsResponse {
   unreadCount: number;
 }
 
+export interface NotificationsParams {
+  page?: number;
+  pageSize?: number;
+  type?: string;
+  read?: boolean;
+}
+
 export const notificationsService = {
-  // GET /Customer/Notifications?CustId=...
-  async getNotifications(params?: { page?: number; pageSize?: number }): Promise<NotificationsResponse> {
+  // GET /Customer/Notifications?CustId=...&type=...&read=...
+  async getNotifications(params?: NotificationsParams): Promise<NotificationsResponse> {
     const custId = getCustId();
-    const response = await apiClient.get(API_ENDPOINTS.NOTIFICATIONS.LIST, { 
-      params: { CustId: custId, ...params } 
+    const page = params?.page || 1;
+    const pageSize = params?.pageSize || 20;
+    const offset = (page - 1) * pageSize;
+
+    const queryParams: Record<string, string> = {
+      CustId: custId,
+      limit: pageSize.toString(),
+      offset: offset.toString(),
+    };
+
+    // Add optional filters
+    if (params?.type) {
+      queryParams.type = params.type;
+    }
+    if (params?.read !== undefined) {
+      queryParams.read = params.read.toString();
+    }
+
+    const response = await apiClient.get(API_ENDPOINTS.NOTIFICATIONS.LIST, {
+      params: queryParams
     });
     return response.data;
   },
@@ -45,12 +70,10 @@ export const notificationsService = {
   },
 
   // POST /Customer/Notifications/MarkRead
-  async markAsRead(id: number): Promise<ApiResponse<null>> {
-    const custId = getCustId();
-    // Backend expects payload as array
+  async markAsRead(id: string): Promise<ApiResponse<null>> {
+    // Backend expects array with notificationId field
     const response = await apiClient.post(API_ENDPOINTS.NOTIFICATIONS.MARK_READ, [{
-      Id: id,
-      CustId: custId,
+      notificationId: id,
     }]);
     return response.data;
   },
@@ -58,9 +81,9 @@ export const notificationsService = {
   // POST /Customer/Notifications/MarkAllRead
   async markAllAsRead(): Promise<ApiResponse<null>> {
     const custId = getCustId();
-    // Backend expects payload as array
+    // Backend expects array with CustId field
     const response = await apiClient.post(API_ENDPOINTS.NOTIFICATIONS.MARK_ALL_READ, [{
-      CustId: custId,
+      CustId: Number(custId),
     }]);
     return response.data;
   },
@@ -85,3 +108,4 @@ export const notificationsService = {
     return response.data;
   },
 };
+

@@ -8,7 +8,7 @@ interface NotificationState {
   isLoading: boolean;
   hasMore: boolean;
   page: number;
-  
+
   // Actions
   setNotifications: (notifications: Notification[]) => void;
   addNotification: (notification: Notification) => void;
@@ -22,6 +22,7 @@ interface NotificationState {
   incrementPage: () => void;
   resetPage: () => void;
   updateUnreadCount: () => void;
+  setUnreadCount: (count: number) => void;
 }
 
 const initialState = {
@@ -109,6 +110,9 @@ export const useNotificationStore = create<NotificationState>()((set, get) => ({
     const unreadCount = get().notifications.filter((n) => !n.Read).length;
     set({ unreadCount });
   },
+
+  setUnreadCount: (count) =>
+    set({ unreadCount: count }),
 }));
 
 // Selectors
