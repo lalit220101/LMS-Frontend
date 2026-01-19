@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, Clock, ArrowRight, GraduationCap } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Calendar, Clock, ArrowRight, GraduationCap, SquareArrowOutUpRight } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,7 +16,19 @@ import { ROUTES } from '@/routes';
 
 const DashboardPage = () => {
   const { customer, user } = useAuthStore();
+  const navigate = useNavigate();
   const { setBatches, selectedBatchId } = useBatchStore();
+
+  // Fetch university enrollments
+  const { data: universityEnrollments } = useQuery({
+    queryKey: ['university-enrollments'],
+    queryFn: async () => {
+      return await customerService.getUniversityEnrollments();
+    },
+    enabled: !!user,
+  });
+
+  console.log("universityEnrollments ", universityEnrollments);
 
   // Fetch dashboard stats
   const { data: statsData, isLoading: statsLoading } = useQuery({
@@ -93,6 +105,22 @@ const DashboardPage = () => {
     : statsData
       ? Math.round((statsData.classesAttended / Math.max(statsData.totalClasses, 1)) * 100)
       : 0;
+
+  // Carousel state for university affiliations
+  const [currentUniversityIndex, setCurrentUniversityIndex] = useState(0);
+
+  // Auto-rotate carousel every 5 seconds
+  useEffect(() => {
+    if (!universityEnrollments || universityEnrollments.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setCurrentUniversityIndex((prev) =>
+        (prev + 1) % universityEnrollments.length
+      );
+    }, 5000); // Change every 5 seconds
+
+    return () => clearInterval(interval);
+  }, [universityEnrollments]);
 
   return (
     <div className="space-y-8 mt-20">
@@ -206,6 +234,97 @@ const DashboardPage = () => {
                 icon={Award}
               />
             </motion.div> */}
+
+            {/* University Affiliations Carousel */}
+            {universityEnrollments && universityEnrollments.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="col-span-1 md:col-span-2 relative"
+              >
+                <Card className='bg-transparent border-none p-0'>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 ">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <GraduationCap className="h-5 w-5 text-primary" />
+                      University Exclusive
+                    </CardTitle>
+                    {universityEnrollments.length > 1 && (
+                      <div className="flex gap-2">
+                        {universityEnrollments.map((_: any, index: number) => (
+                          <button
+                            key={index}
+                            onClick={() => setCurrentUniversityIndex(index)}
+                            className={`h-2 rounded-full transition-all ${index === currentUniversityIndex
+                              ? 'w-8 bg-primary'
+                              : 'w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50'
+                              }`}
+                            aria-label={`Go to university ${index + 1}`}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </CardHeader>
+                  <CardContent className='p-0'>
+                    <div className="relative overflow-hidden">
+                      <motion.div
+                        key={currentUniversityIndex}
+                        initial={{ opacity: 0, x: 100 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -100 }}
+                        transition={{ duration: 0.5 }}
+                      >
+                        {(() => {
+                          const university = universityEnrollments[currentUniversityIndex];
+                          return (
+                            <div
+                              className="cursor-pointer rounded-lg border-2 border-transparent hover:border-primary transition-all p-4 bg-muted/30"
+                              onClick={async () => {
+                                // Logout user and redirect to university login page
+                                try {
+                                  // Logout the current user
+                                  const { logout } = useAuthStore.getState();
+                                  await logout();
+
+                                  // Redirect to university login page with university code
+                                  navigate(`${ROUTES.AUTH.UNIVERSITY_LOGIN}?code=${university.universityCode}`);
+                                } catch (error) {
+                                  console.error("Failed to logout and redirect to university login", error);
+                                }
+                              }}
+                            >
+                              <div className="flex flex-col items-start gap-4">
+                                <div className='flex gap-4'>
+                                  {university.logo ? (
+                                    <img
+                                      src={university.logo}
+                                      alt={university.universityName}
+                                      className="h-16 w-16 object-contain rounded bg-white p-2"
+                                    />
+                                  ) : (
+                                    <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                      <GraduationCap className="h-8 w-8" />
+                                    </div>
+                                  )}
+                                  <div>
+                                    <h3 className="text-xl font-semibold">{university.universityName}</h3>
+                                    <p className="text-sm text-muted-foreground">{university.universityCode}</p>
+                                  </div>
+                                </div>
+
+                                <div className="flex-1 space-y-3 w-full">
+                                  <Button className='absolute top-2 right-2' variant={"outline"} size={"icon"}> < SquareArrowOutUpRight className="h-4 w-4" /></Button>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })()}
+                      </motion.div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
           </>
         )}
       </motion.div>

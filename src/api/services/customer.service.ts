@@ -37,6 +37,14 @@ export const customerService = {
     return response.data;
   },
 
+  // GET /Customer/Universities/:CustId
+  async getUniversityEnrollments(): Promise<any[]> {
+    const custId = getCustId();
+    // Backend returns the array directly in response.data, not wrapped in payload
+    const response = await apiClient.get(API_ENDPOINTS.CUSTOMER.UNIVERSITIES(custId));
+    return response.data as any[];
+  },
+
   async getEnrollments(): Promise<ApiResponse<Enrollment[]>> {
     const response = await apiClient.get(API_ENDPOINTS.ENROLLMENTS.LIST);
     return response.data;

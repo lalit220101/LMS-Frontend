@@ -26,6 +26,8 @@ export const API_ENDPOINTS = {
     DASHBOARD: (custId: string | number) => `/Customer/DashboardDetails/${custId}`,
     // POST/GET /Customer/ProfilePicture/:CustId
     PROFILE_PICTURE: (custId: string | number) => `/Customer/ProfilePicture/${custId}`,
+    // GET /Customer/Universities/:CustId
+    UNIVERSITIES: (custId: string | number) => `/Customer/Universities/${custId}`,
   },
 
   // Classes (v2 endpoints)
