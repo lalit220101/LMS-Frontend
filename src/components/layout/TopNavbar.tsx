@@ -6,7 +6,6 @@ import {
   Search,
   Moon,
   Sun,
-  ShoppingCart,
   LogOut,
   User,
   Settings,
@@ -29,7 +28,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useUIStore, useAuthStore, useNotificationStore, useCartStore } from '@/store';
+import { useUIStore, useAuthStore, useNotificationStore } from '@/store';
 import { BatchSelector } from '@/components/common';
 import { ROUTES } from '@/routes/paths';
 
@@ -38,7 +37,7 @@ export const TopNavbar = () => {
   const { theme, toggleTheme, openSidebar, openSearch, isMobile } = useUIStore();
   const { customer, logout } = useAuthStore();
   const { unreadCount } = useNotificationStore();
-  const { items: cartItems } = useCartStore();
+  // const { items: cartItems } = useCartStore();
 
   const handleLogout = () => {
     logout();
@@ -109,7 +108,7 @@ export const TopNavbar = () => {
             </Tooltip>
 
             {/* Cart */}
-            <Tooltip>
+            {/* <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative" asChild>
                   <Link to={ROUTES.CUSTOMER.CART}>
@@ -128,18 +127,30 @@ export const TopNavbar = () => {
               <TooltipContent>
                 <p>Cart ({cartItems.length})</p>
               </TooltipContent>
-            </Tooltip>
+            </Tooltip> */}
 
             {/* Notifications */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative" asChild>
                   <Link to={ROUTES.CUSTOMER.NOTIFICATIONS}>
-                    <Bell className="h-5 w-5" />
+                    <motion.div
+                      animate={unreadCount > 0 ? {
+                        scale: [1, 1.1, 1],
+                      } : {}}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        repeatType: "loop",
+                        ease: "easeInOut"
+                      }}
+                    >
+                      <Bell className="h-5 w-5" />
+                    </motion.div>
                     {unreadCount > 0 && (
                       <Badge
                         variant="destructive"
-                        className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs"
+                        className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs animate-pulse"
                       >
                         {unreadCount > 9 ? '9+' : unreadCount}
                       </Badge>
