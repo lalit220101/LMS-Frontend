@@ -31,7 +31,7 @@ const ClassesPage = () => {
   const [sortBy, setSortBy] = useState<SortOption>('startDate');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const pageSize = 10;
-  
+
   const { selectedBatchId } = useBatchStore();
 
   const filters: ClassFilters & { sortBy?: SortOption; sortOrder?: 'asc' | 'desc' } = {
@@ -39,12 +39,12 @@ const ClassesPage = () => {
       activeTab === 'all'
         ? undefined
         : activeTab === 'upcoming'
-        ? 'UPCOMING'
-        : activeTab === 'completed'
-        ? 'COMPLETED'
-        : activeTab === 'live'
-        ? 'JOIN'
-        : undefined,
+          ? 'UPCOMING'
+          : activeTab === 'completed'
+            ? 'COMPLETED'
+            : activeTab === 'live'
+              ? 'JOIN'
+              : undefined,
     batchId: selectedBatchId || undefined,
     sortBy,
     sortOrder,
@@ -89,7 +89,7 @@ const ClassesPage = () => {
 
   return (
     <div className="space-y-6 mt-20">
-      <PageHeader 
+      <PageHeader
         title="My Classes"
         description="View and manage your enrolled classes"
       />
@@ -98,11 +98,11 @@ const ClassesPage = () => {
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabValue)}>
           <TabsList>
-              <TabsTrigger value="live">Live</TabsTrigger>
-              <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-              <TabsTrigger value="completed">Completed</TabsTrigger>
-              <TabsTrigger value="all">All Classes</TabsTrigger>
-            </TabsList>
+            <TabsTrigger value="live">Live</TabsTrigger>
+            <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
+            <TabsTrigger value="completed">Completed</TabsTrigger>
+            <TabsTrigger value="all">All Classes</TabsTrigger>
+          </TabsList>
         </Tabs>
 
         <div className="flex gap-2 w-full sm:w-auto">
@@ -115,7 +115,7 @@ const ClassesPage = () => {
             />
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           </div>
-          
+
           {/* Sort Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -160,8 +160,8 @@ const ClassesPage = () => {
 
       {/* Classes Grid/List */}
       {isLoading ? (
-        <div className={viewMode === 'grid' 
-          ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3' 
+        <div className={viewMode === 'grid'
+          ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3'
           : 'space-y-4'
         }>
           {Array.from({ length: 6 }).map((_, i) => (
@@ -174,9 +174,9 @@ const ClassesPage = () => {
         </div>
       ) : filteredClasses.length > 0 ? (
         <>
-          <motion.div 
-            className={viewMode === 'grid' 
-              ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3' 
+          <motion.div
+            className={viewMode === 'grid'
+              ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3'
               : 'space-y-4'
             }
             initial={{ opacity: 0 }}
@@ -188,9 +188,10 @@ const ClassesPage = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
+
               >
-                <ClassCard 
-                  classData={classItem} 
+                <ClassCard
+                  classData={classItem}
                   variant={viewMode === 'list' ? 'horizontal' : 'default'}
                 />
               </motion.div>
@@ -211,14 +212,14 @@ const ClassesPage = () => {
           icon={<Calendar className="h-8 w-8" />}
           title="No classes found"
           description={
-            searchQuery 
-              ? "Try adjusting your search query" 
+            searchQuery
+              ? "Try adjusting your search query"
               : !selectedBatchId
-              ? "Please select a batch to view classes"
-              : "You haven't enrolled in any classes yet"
+                ? "Please select a batch to view classes"
+                : "You haven't enrolled in any classes yet"
           }
           action={
-            searchQuery 
+            searchQuery
               ? { label: 'Clear search', onClick: () => setSearchQuery('') }
               : undefined
           }

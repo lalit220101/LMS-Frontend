@@ -171,15 +171,21 @@ export const ClassCard = ({
       whileHover={{ y: -4 }}
       transition={{ duration: 0.2 }}
     >
-      <Card className={cn('overflow-hidden hover:shadow-lg transition-all', getCardStyling(), className)}>
+      <Card className={cn('overflow-hidden hover:shadow-lg p-0 transition-all', getCardStyling(), className)}>
         {/* Thumbnail */}
-        <div className="relative h-40 bg-muted">
+        <div className="relative h-64 bg-muted">
           {classData.thumbnailUrl ? (
-            <img
-              src={classData.thumbnailUrl}
-              alt={classData.title}
-              className="h-full w-full object-cover"
-            />
+            <div className="h-full w-full object-cover relative" >
+              <img
+                src={classData.thumbnailUrl}
+                alt={classData.title}
+                className="h-full w-full object-cover"
+              />
+
+              <h3 className="font-semibold line-clamp-2 absolute bottom-4 left-4 text-white">{classData.title}</h3>
+
+            </div >
+
           ) : (
             <div className="h-full w-full flex items-center justify-center">
               <Play className="h-12 w-12 text-muted-foreground" />
@@ -197,9 +203,8 @@ export const ClassCard = ({
           )}
         </div>
 
-        <CardContent className="p-4">
-          <h3 className="font-semibold line-clamp-2">{classData.title}</h3>
-          
+        <CardContent className="p-0 px-4">
+
           {classData.description && (
             <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
               {classData.description}
@@ -217,9 +222,9 @@ export const ClassCard = ({
             </span>
           </div>
 
-          <p className="text-sm text-muted-foreground mt-2">
+          {/* <p className="text-sm text-muted-foreground mt-2">
             by {classData.mentorName}
-          </p>
+          </p> */}
         </CardContent>
 
         <CardFooter className="p-4 pt-0">

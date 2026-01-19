@@ -242,7 +242,7 @@ const ResourcesPage = () => {
                     transition={{ delay: index * 0.05 }}
                   >
                     <Card
-                      className="hover:shadow-md transition-shadow cursor-pointer h-full overflow-hidden"
+                      className="hover:shadow-md transition-shadow cursor-pointer p-0 h-full overflow-hidden"
                       onClick={() => handleResourceClick(recording)}
                     >
                       {/* Thumbnail */}
@@ -363,7 +363,7 @@ const ResourcesPage = () => {
                     transition={{ delay: index * 0.05 }}
                   >
                     <Card
-                      className="hover:shadow-md transition-shadow cursor-pointer h-full"
+                      className="hover:shadow-md transition-shadow cursor-pointer h-full p-0"
                       onClick={() => handleResourceClick(note)}
                     >
                       <CardContent className="p-6">
