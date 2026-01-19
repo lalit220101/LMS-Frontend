@@ -28,8 +28,6 @@ const DashboardPage = () => {
     enabled: !!user,
   });
 
-  console.log("universityEnrollments ", universityEnrollments);
-
   // Fetch dashboard stats
   const { data: statsData, isLoading: statsLoading } = useQuery({
     queryKey: ['dashboard-stats'],
@@ -487,26 +485,14 @@ const DashboardPage = () => {
 
         </div>
 
-
-        {/* Calendar (replaces Pending Assignments) */}
+        {/* calender section */}
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
         >
           <div className=''>
-            <div className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg">This Month — Classes</CardTitle>
-              <Button variant="ghost" size="sm" asChild>
-                <Link to={ROUTES.CUSTOMER.CLASSES}>
-                  View all <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-            {/* Use the shared CustomerCalendar component */}
-            <div>
-              <CustomerCalendar />
-            </div>
+            <CustomerCalendar />
           </div>
         </motion.div>
       </div>

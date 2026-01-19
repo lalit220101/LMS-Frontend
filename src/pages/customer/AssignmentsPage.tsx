@@ -82,7 +82,7 @@ const AssignmentsPage = () => {
   };
 
   return (
-    <div className="space-y-6 mt-10">
+    <div className="space-y-6 mt-20">
       <PageHeader
         title="Assignments"
         description="View and submit your assignments"

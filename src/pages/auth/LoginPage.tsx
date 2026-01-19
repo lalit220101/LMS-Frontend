@@ -168,7 +168,7 @@ const LoginPage = () => {
           </form>
 
           {/* Divider */}
-          <div className="relative my-6">
+          {/* <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t" />
             </div>
@@ -177,10 +177,10 @@ const LoginPage = () => {
                 Or
               </span>
             </div>
-          </div>
+          </div> */}
 
           {/* Mentor login link */}
-          <p className="text-center text-sm text-muted-foreground">
+          {/* <p className="text-center text-sm text-muted-foreground">
             Are you a mentor?{' '}
             <Link
               to="/mentor/login"
@@ -188,7 +188,7 @@ const LoginPage = () => {
             >
               Login here
             </Link>
-          </p>
+          </p> */}
 
           {/* University login link */}
           {/* <p className="text-center text-sm text-muted-foreground mt-2">

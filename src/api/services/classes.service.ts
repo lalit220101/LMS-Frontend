@@ -82,7 +82,7 @@ export const classesService = {
   // GET /Customer/Classes/v2/:CustId?Status=COMPLETED
   async getClasses(filters?: ClassFilters): Promise<ClassesResponse> {
     const custId = getCustId();
-    
+
     // Build query parameters manually to preserve case
     const queryParams = new URLSearchParams();
     if (filters?.Status) queryParams.set('Status', filters.Status);
@@ -94,11 +94,11 @@ export const classesService = {
     if (filters?.endDate) queryParams.set('EndDate', filters.endDate);
     if (filters?.page !== undefined) queryParams.set('page', filters.page.toString());
     if (filters?.pageSize !== undefined) queryParams.set('pageSize', filters.pageSize.toString());
-    
-    const url = queryParams.toString() 
+
+    const url = queryParams.toString()
       ? `${API_ENDPOINTS.CLASSES.LIST(custId)}?${queryParams.toString()}`
       : API_ENDPOINTS.CLASSES.LIST(custId);
-    
+
     const response = await apiClient.get(url);
     return {
       ...response.data,
@@ -116,25 +116,25 @@ export const classesService = {
     }
   ): Promise<{ data: Class[]; total: number }> {
     const custId = getCustId();
-    
+
     // Build query parameters with sorting
     const queryParams = new URLSearchParams();
     queryParams.set('page', page.toString());
     queryParams.set('pagesize', pageSize.toString());
-    
+
     if (filters?.Status) queryParams.set('Status', filters.Status);
     if (filters?.Deleted !== undefined) queryParams.set('Deleted', filters.Deleted.toString());
     if (filters?.batchId) queryParams.set('BatchId', filters.batchId);
     if (filters?.sortBy) queryParams.set('sortBy', filters.sortBy);
     if (filters?.sortOrder) queryParams.set('sortOrder', filters.sortOrder);
-    
+
     const url = `${API_ENDPOINTS.CLASSES.LIST(custId)}?${queryParams.toString()}`;
-    
+
     const response = await apiClient.get(url);
-    
+
     const totalRows = response.headers['x-total-rows'];
     const total = totalRows ? parseInt(totalRows, 10) : response.data.data?.length || 0;
-    
+
     return {
       data: (response.data.data || []).map(transformClassData),
       total,
@@ -145,17 +145,17 @@ export const classesService = {
     // Since there's no separate details endpoint, fetch from the list and filter by ID
     const custId = getCustId();
     const response = await apiClient.get(API_ENDPOINTS.CLASSES.LIST(custId));
-    
+
     // Find the class with the matching ID
     const classData = response.data.data.find((cls: BackendClass) => cls.Id === id);
-    
+
     if (!classData) {
       throw new Error('Class not found');
     }
-    
+
     // Transform the backend data to frontend format
     const transformedClass = transformClassData(classData);
-    
+
     return {
       success: true,
       payload: transformedClass as unknown as ClassDetails, // Cast since Class and ClassDetails should be compatible
@@ -182,9 +182,9 @@ export const classesService = {
   },
 
   /**
-   * Fetch classes for a date range (calendar view). Returns simplified items: topic, startDateTime (ISO), status
+   * Fetch classes for a date range (calendar view). Returns simplified items: id, topic, startDateTime (ISO), status
    */
-  async getClassesForMonth(startIso: string, endIso: string, batchId?: string): Promise<Array<{ topic: string; startDateTime: string; status: string }>> {
+  async getClassesForMonth(startIso: string, endIso: string, batchId?: string): Promise<Array<{ id: string; topic: string; startDateTime: string; status: string }>> {
     const custId = getCustId();
     const params: Record<string, string> = {
       StartDate: startIso,
@@ -194,7 +194,7 @@ export const classesService = {
 
     const url = `${API_ENDPOINTS.CLASSES.CALENDAR(custId)}?${new URLSearchParams(params).toString()}`;
     const response = await apiClient.get(url);
-    return response.data as Array<{ topic: string; startDateTime: string; status: string }>;
+    return response.data as Array<{ id: string; topic: string; startDateTime: string; status: string }>;
   },
 
   /**

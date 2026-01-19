@@ -1,14 +1,17 @@
 "use client"
 
 import React from "react"
+import { useNavigate } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import { ChevronLeft, ChevronRight, CalendarIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { useBatchStore } from "@/store"
 import { classesService } from "@/api"
+import { ROUTES } from "@/routes"
 
 type CalendarEvent = {
+  id?: string
   topic: string
   startDateTime: string
   status?: string
@@ -65,7 +68,7 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
       const d = new Date(ev.startDateTime)
       if (d.getMonth() === month.getMonth() && d.getFullYear() === month.getFullYear()) {
         const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
-        ;(map[key] = map[key] || []).push(ev)
+          ; (map[key] = map[key] || []).push(ev)
       }
     }
     return map
@@ -74,17 +77,43 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
   const getStatusClass = (status?: string) => {
     const s = (status || '').toString().toUpperCase()
     switch (s) {
-      // Only JOIN should be highlighted in green. Other statuses use neutral/card shade to match ClassesPage cards.
       case 'JOIN':
-        return 'bg-emerald-600 hover:bg-emerald-700'
+        return 'bg-emerald-600 hover:bg-emerald-700 text-white'
       case 'UPCOMING':
-        return 'bg-primary/10 text-primary'
+        return 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-700 dark:text-blue-300'
       case 'COMPLETED':
-        return 'bg-primary/10 text-primary'
+        return 'bg-green-500/20 hover:bg-green-500/30 text-green-700 dark:text-green-300'
       case 'CANCELLED':
-        return 'bg-primary/10 text-primary'
+        return 'bg-red-500/20 hover:bg-red-500/30 text-red-700 dark:text-red-300'
       default:
-        return 'bg-primary/10 text-primary'
+        return 'bg-primary/10 hover:bg-primary/20 text-primary'
+    }
+  }
+
+  const navigate = useNavigate()
+
+  const handleEventClick = (event: CalendarEvent) => {
+    const status = (event.status || '').toString().toUpperCase()
+
+    // Try to get the class ID from different possible field names
+    const classId = event.id || (event as any).Id || (event as any).classId || (event as any).ClassId
+
+    console.log('Event clicked:', { event, status, classId })
+
+    // Navigate based on status
+    if (status === 'JOIN' || status === 'UPCOMING') {
+      // Redirect to class detail page
+      if (classId) {
+        const classDetailPath = ROUTES.CUSTOMER.CLASS_DETAIL.replace(':classId', classId)
+        console.log('Navigating to class detail:', classDetailPath)
+        navigate(classDetailPath)
+      } else {
+        console.warn('Cannot navigate to class detail: classId is missing', event)
+      }
+    } else if (status === 'COMPLETED') {
+      // Redirect to resources page
+      console.log('Navigating to resources')
+      navigate(ROUTES.CUSTOMER.RESOURCES)
     }
   }
 
@@ -172,10 +201,11 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
                       <div
                         key={eventIdx}
                         className={cn(
-                          'text-[10px] leading-tight px-1.5 py-0.5 rounded text-white truncate cursor-pointer transition-colors',
+                          'text-[10px] leading-tight px-1.5 py-0.5 rounded truncate cursor-pointer transition-colors',
                           statusClass,
                         )}
                         title={`${event.topic}${event.status ? ` - ${event.status}` : ''} - ${new Date(event.startDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+                        onClick={() => handleEventClick(event)}
                       >
                         {event.topic}
                       </div>

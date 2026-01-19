@@ -183,7 +183,7 @@ const ResourcesPage = () => {
   }
 
   return (
-    <div className="space-y-6 mt-10">
+    <div className="space-y-6 mt-20">
       <PageHeader
         title="Resources"
         description={`Access recordings and notes for ${selectedBatch?.batchName || 'your batch'}`}
