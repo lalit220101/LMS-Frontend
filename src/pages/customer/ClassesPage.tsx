@@ -88,7 +88,7 @@ const ClassesPage = () => {
   };
 
   return (
-    <div className="space-y-6 mt-20">
+    <div className="space-y-6 mt-20 ">
       <PageHeader
         title="My Classes"
         description="View and manage your enrolled classes"

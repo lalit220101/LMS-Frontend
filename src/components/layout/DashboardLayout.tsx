@@ -38,7 +38,7 @@ const DashboardLayout = () => {
 
   return (
     <SidebarProvider open={!sidebar.isCollapsed} onOpenChange={handleOpenChange}>
-      <div className="min-h-screen bg-background flex w-full">
+      <div className="min-h-screen bg-background flex w-full ">
         {/* Sidebar */}
         <Sidebar />
 
@@ -47,8 +47,9 @@ const DashboardLayout = () => {
           {/* Top Navbar */}
           <TopNavbar />
 
+
           {/* Page Content */}
-          <main className="p-4 lg:p-6 pt-20 w-full">
+          <main className="p-4 lg:p-6 pt-20 w-full bg-linear-to-br from-primary/10 dark:from-primary/25 via-background dark:to-primary/25  to-primary/10">
             <AnimatePresence mode="wait">
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
