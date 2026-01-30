@@ -16,6 +16,8 @@ import { ROUTES } from '@/routes';
 import { useBatchStore } from '@/store';
 import { cn } from '@/lib/utils';
 
+import { format, parseISO, isValid } from 'date-fns';
+
 const ClassDetailPage = () => {
   const { classId } = useParams<{ classId: string }>();
   const { selectedBatchId } = useBatchStore();
@@ -49,11 +51,13 @@ const ClassDetailPage = () => {
 
   // Format date
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
+    try {
+      const date = parseISO(dateString);
+      if (!isValid(date)) return 'Invalid Date';
+      return format(date, 'd MMM, yyyy');
+    } catch {
+      return 'Invalid Date';
+    }
   };
 
   // Determine class status
@@ -349,7 +353,7 @@ const ClassDetailPage = () => {
                     <div className="flex items-center gap-4 text-[10px] text-muted-foreground font-semibold mt-2">
                       <span className="flex items-center gap-1.5 shrink-0 bg-accent/20 px-2 py-0.5 rounded-full">
                         <Calendar className="h-3 w-3" />
-                        {new Date(item.scheduledAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                        {format(parseISO(item.scheduledAt), 'd MMM')}
                       </span>
                       {item.status === 'COMPLETED' && item.id !== classId && (
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />

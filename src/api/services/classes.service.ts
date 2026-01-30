@@ -42,7 +42,7 @@ const transformClassData = (backendClass: BackendClass): Class => {
     courseId: 0, // TODO: Get from backend when available
     courseName: 'Course Name', // TODO: Get from backend when available
     scheduledAt: backendClass.ClassStartDateTime,
-    date: startDate.toLocaleDateString(),
+    date: startDate.toISOString(),
     time: startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     duration,
     durationMinutes,

@@ -16,6 +16,8 @@ interface ClassCardProps {
 
 const DEFAULT_THUMBNAIL = "https://firebasestorage.googleapis.com/v0/b/acceleratorx-lms.firebasestorage.app/o/class-recordings%2F1768452805123_thumbnail_AcceleratorX_Thumbnail.jpeg?alt=media&token=03672b60-0d01-434d-af1a-e00781fc4fcb";
 
+import { format, parseISO, isValid } from 'date-fns';
+
 export const ClassCard = ({
   classData,
   variant = 'default',
@@ -25,11 +27,16 @@ export const ClassCard = ({
 
   // Format date
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'short',
-    });
+    try {
+      const date = parseISO(dateString);
+      if (!isValid(date)) return 'Invalid Date';
+      return format(date, 'd MMM');
+    } catch {
+      return 'Invalid Date';
+    }
   };
+
+  console.log("classData ", classData)
 
   // Determine class status
   const getStatusBadge = () => {
