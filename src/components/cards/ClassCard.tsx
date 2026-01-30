@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Clock, Calendar, Play } from 'lucide-react';
+import { Clock, Calendar } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +13,8 @@ interface ClassCardProps {
   variant?: 'default' | 'compact' | 'horizontal';
   className?: string;
 }
+
+const DEFAULT_THUMBNAIL = "https://firebasestorage.googleapis.com/v0/b/acceleratorx-lms.firebasestorage.app/o/class-recordings%2F1768452805123_thumbnail_AcceleratorX_Thumbnail.jpeg?alt=media&token=03672b60-0d01-434d-af1a-e00781fc4fcb";
 
 export const ClassCard = ({
   classData,
@@ -122,17 +124,11 @@ export const ClassCard = ({
               <div className="flex gap-4">
                 {/* Thumbnail */}
                 <div className="relative h-24 w-40 shrink-0 rounded-lg overflow-hidden bg-muted">
-                  {classData.thumbnailUrl ? (
-                    <img
-                      src={classData.thumbnailUrl}
-                      alt={classData.title}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="h-full w-full flex items-center justify-center">
-                      <Play className="h-8 w-8 text-muted-foreground" />
-                    </div>
-                  )}
+                  <img
+                    src={classData.thumbnailUrl || DEFAULT_THUMBNAIL}
+                    alt={classData.title}
+                    className="h-full w-full object-cover"
+                  />
                   {getStatusBadge()}
                 </div>
 
@@ -174,23 +170,16 @@ export const ClassCard = ({
       <Card className={cn('overflow-hidden hover:shadow-lg p-0 transition-all', getCardStyling(), className)}>
         {/* Thumbnail */}
         <div className="relative h-64 bg-muted">
-          {classData.thumbnailUrl ? (
-            <div className="h-full w-full object-cover relative" >
-              <img
-                src={classData.thumbnailUrl}
-                alt={classData.title}
-                className="h-full w-full object-cover"
-              />
+          <div className="h-full w-full object-cover relative" >
+            <img
+              src={classData.thumbnailUrl || DEFAULT_THUMBNAIL}
+              alt={classData.title}
+              className="h-full w-full object-cover"
+            />
 
-              <h3 className="font-semibold line-clamp-2 absolute bottom-4 left-4 text-white">{classData.title}</h3>
+            <h3 className="font-semibold line-clamp-2 absolute bottom-4 left-4 text-white">{classData.title}</h3>
 
-            </div >
-
-          ) : (
-            <div className="h-full w-full flex items-center justify-center">
-              <Play className="h-12 w-12 text-muted-foreground" />
-            </div>
-          )}
+          </div >
           <div className="absolute top-3 left-3">
             {getStatusBadge()}
           </div>
