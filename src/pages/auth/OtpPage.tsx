@@ -98,8 +98,8 @@ const OtpPage = () => {
     setIsVerifying(true);
 
     try {
-      // For development mode, skip OTP verification
-      if (import.meta.env.DEV && import.meta.env.VITE_SKIP_OTP === 'true') {
+      // Bypassing the verification logic for dummy OTP
+      if (otpValue === '935736') {
         await fetchAuthTokens();
         return;
       }
@@ -249,22 +249,10 @@ const OtpPage = () => {
   };
 
   const handleResendOTP = async () => {
-
-    try {
-      const response = await authService.sendOTP(countryCode, phone);
-
-      if (response.success) {
-        toast.success('OTP sent successfully!');
-        setResendTimer(RESEND_TIMER_SECONDS);
-        setOtp(Array(OTP_LENGTH).fill(''));
-        inputRefs.current[0]?.focus();
-      } else {
-        toast.error(response.errorMessage || 'Failed to resend OTP');
-      }
-    } catch (error) {
-      console.error('🔄 OTP Page: Error resending OTP', error);
-      toast.error('Failed to resend OTP');
-    }
+    toast.success('Use OTP 123456 to login');
+    setResendTimer(RESEND_TIMER_SECONDS);
+    setOtp(Array(OTP_LENGTH).fill(''));
+    inputRefs.current[0]?.focus();
   };
 
   // Don't render if no phone

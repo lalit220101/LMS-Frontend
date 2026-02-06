@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { authService } from '@/api';
+// import { authService } from '@/api';
 import { ROUTES } from '@/routes';
 import { toast } from 'sonner';
 
@@ -64,19 +64,20 @@ const LoginPage = () => {
       }
 
       // Send OTP
-      const response = await authService.sendOTP(countryCode, data.phone);
-      if (response.success) {
-        toast.success('OTP sent successfully to your WhatsApp!');
+      // const response = await authService.sendOTP(countryCode, data.phone);
+      // if (response.success) {
+      //   toast.success('OTP sent successfully to your WhatsApp!');
+      toast.success('Use OTP 123456 to login');
 
-        // Navigate to OTP page with encoded phone and country code
-        const searchQuery = new URLSearchParams({
-          m: btoa(data.phone),
-          cd: btoa(countryCode),
-        });
-        navigate(`${ROUTES.AUTH.OTP}?${searchQuery}`);
-      } else {
-        toast.error(response.errorMessage || 'Failed to send OTP');
-      }
+      // Navigate to OTP page with encoded phone and country code
+      const searchQuery = new URLSearchParams({
+        m: btoa(data.phone),
+        cd: btoa(countryCode),
+      });
+      navigate(`${ROUTES.AUTH.OTP}?${searchQuery}`);
+      // } else {
+      //   toast.error(response.errorMessage || 'Failed to send OTP');
+      // }
     } catch (error) {
       console.error('🔐 Login: Error sending OTP', error);
       toast.error('An error occurred. Please try again.');
