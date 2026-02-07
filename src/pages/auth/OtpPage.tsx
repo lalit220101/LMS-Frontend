@@ -22,9 +22,12 @@ const OtpPage = () => {
   const encodedPhone = searchParams.get('m');
   const encodedCountryCode = searchParams.get('cd');
   const encodedUniversityCode = searchParams.get('uc'); // University code for university login
+  const encodedEmail = searchParams.get('e');
+
   const phone = encodedPhone ? atob(encodedPhone) : '';
   const countryCode = encodedCountryCode ? atob(encodedCountryCode) : '91';
   const universityCode = encodedUniversityCode ? atob(encodedUniversityCode) : null;
+  const email = encodedEmail ? atob(encodedEmail) : '';
 
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [isLoading, setIsLoading] = useState(false);
@@ -32,12 +35,12 @@ const OtpPage = () => {
   const [resendTimer, setResendTimer] = useState(RESEND_TIMER_SECONDS);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  // Redirect if no phone number in URL
+  // Redirect if no phone number and no email in URL
   useEffect(() => {
-    if (!phone || !countryCode) {
+    if ((!phone || !countryCode) && !email) {
       navigate(universityCode ? ROUTES.AUTH.UNIVERSITY_LOGIN : ROUTES.AUTH.LOGIN);
     }
-  }, [phone, countryCode, universityCode, navigate]);
+  }, [phone, countryCode, email, universityCode, navigate]);
 
   // Resend timer countdown
   useEffect(() => {
@@ -47,11 +50,16 @@ const OtpPage = () => {
     }
   }, [resendTimer]);
 
-  // Mask phone number for display (e.g., 98XXXXXX10)
-  const maskPhoneNumber = useCallback(() => {
+  // Mask phone number or email for display
+  const maskIdentifier = useCallback(() => {
+    if (email) {
+      const [name, domain] = email.split('@');
+      if (!name || !domain) return email;
+      return `${name.substring(0, 2)}****@${domain}`;
+    }
     if (!phone || phone.length < 10) return phone;
     return phone.substring(0, 2) + 'XXXXXX' + phone.substring(8, 10);
-  }, [phone]);
+  }, [phone, email]);
 
   const handleChange = (index: number, value: string) => {
     if (!/^\d*$/.test(value)) return;
@@ -98,12 +106,23 @@ const OtpPage = () => {
     setIsVerifying(true);
 
     try {
-      // Bypassing the verification logic for dummy OTP
-      if (otpValue === '935736') {
+      // For development mode, skip OTP verification
+      if (import.meta.env.DEV && import.meta.env.VITE_SKIP_OTP === 'true') {
         await fetchAuthTokens();
         return;
       }
-      const verifyResponse = await authService.verifyOTP(countryCode, phone, otpValue);
+
+      // Determine which verification method to use based on auth method
+      let verifyResponse;
+
+      if (email) {
+        // Email OTP verification
+        verifyResponse = await authService.verifyEmailOTP(email, otpValue);
+      } else {
+        // Phone OTP verification
+        verifyResponse = await authService.verifyOTP(countryCode, phone, otpValue);
+      }
+
       if (verifyResponse.success) {
         // Step 2: After OTP verified, authenticate with backend
         await fetchAuthTokens();
@@ -128,7 +147,7 @@ const OtpPage = () => {
     try {
       // Check if this is a university login
       if (universityCode) {
-        // Call university authentication endpoint
+        // ... (existing university logic)
         const authResponse = await authService.authenticateWithUniversity(
           countryCode,
           phone,
@@ -142,11 +161,22 @@ const OtpPage = () => {
         }
 
         const { CustId, Bearer, universityContext } = authResponse.payload;
-
-        // Fetch customer details and login with university context
         await fetchUserDetailsAndLogin(CustId, Bearer, 'UNIVERSITY', universityContext);
+      } else if (email) {
+        // Email authentication
+        const authResponse = await authService.authenticateCustomerByEmail(email);
+
+        if (!authResponse.success || !authResponse.payload) {
+          toast.error(authResponse.errorMessage || 'Email authentication failed');
+          setIsLoading(false);
+          return;
+        }
+
+        const { CustId, Bearer } = authResponse.payload;
+        await fetchUserDetailsAndLogin(CustId, Bearer, 'NORMAL');
+
       } else {
-        // Normal customer authentication
+        // Normal customer authentication (Phone)
         const authResponse = await authService.authenticateCustomer(countryCode, phone);
 
         if (!authResponse.success || !authResponse.payload) {
@@ -249,14 +279,34 @@ const OtpPage = () => {
   };
 
   const handleResendOTP = async () => {
-    toast.success('Use OTP 123456 to login');
-    setResendTimer(RESEND_TIMER_SECONDS);
-    setOtp(Array(OTP_LENGTH).fill(''));
-    inputRefs.current[0]?.focus();
+
+    try {
+      let response;
+
+      if (email) {
+        // Resend OTP to email
+        response = await authService.sendEmailOTP(email);
+      } else {
+        // Resend OTP to phone
+        response = await authService.sendOTP(countryCode, phone);
+      }
+
+      if (response.success) {
+        toast.success('OTP sent successfully!');
+        setResendTimer(RESEND_TIMER_SECONDS);
+        setOtp(Array(OTP_LENGTH).fill(''));
+        inputRefs.current[0]?.focus();
+      } else {
+        toast.error(response.errorMessage || 'Failed to resend OTP');
+      }
+    } catch (error) {
+      console.error('🔄 OTP Page: Error resending OTP', error);
+      toast.error('Failed to resend OTP');
+    }
   };
 
-  // Don't render if no phone
-  if (!phone) return null;
+  // Don't render if no phone and no email
+  if (!phone && !email) return null;
 
   return (
     <div className="space-y-6">
@@ -270,9 +320,9 @@ const OtpPage = () => {
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl">Enter OTP</CardTitle>
           <CardDescription className="space-y-1">
-            <span className="block">OTP has been sent to you on WhatsApp.</span>
+            <span className="block">{email ? 'OTP has been sent to your email.' : 'OTP has been sent to you on WhatsApp.'}</span>
             <span className="flex items-center gap-2">
-              <span className="font-medium tracking-wider">{maskPhoneNumber()}</span>
+              <span className="font-medium tracking-wider">{maskIdentifier()}</span>
               <Link
                 to={universityCode ? ROUTES.AUTH.UNIVERSITY_LOGIN : ROUTES.AUTH.LOGIN}
                 className="text-primary hover:underline inline-flex items-center gap-1 text-xs"

@@ -4,19 +4,30 @@ import { motion } from 'motion/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Phone, CheckCircle2 } from 'lucide-react';
+import { Phone, CheckCircle2, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-// import { authService } from '@/api';
+import { authService } from '@/api';
 import { ROUTES } from '@/routes';
 import { toast } from 'sonner';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getAuthConfig, isBothAuthMethodsEnabled } from '@/config/auth.config';
 
 const loginSchema = z.object({
-  phone: z.string().min(10, 'Please enter a valid phone number').max(10, 'Phone number must be 10 digits'),
+  phone: z.string().optional(),
+  email: z.string().email('Please enter a valid email address').optional(),
   acceptTerms: z.boolean().refine(val => val === true, 'Please accept the Terms & Conditions'),
+}).superRefine((data, ctx) => {
+  if (!data.phone && !data.email) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Phone or Email is required",
+      path: ["phone"]
+    });
+  }
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -24,6 +35,12 @@ type LoginFormData = z.infer<typeof loginSchema>;
 const LoginPage = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+
+  // Get auth configuration from environment
+  const authConfig = getAuthConfig();
+  const showTabs = isBothAuthMethodsEnabled();
+
+  const [authMethod, setAuthMethod] = useState<'phone' | 'email'>(authConfig.defaultMethod);
   const countryCode = '91'; // India
 
   const {
@@ -32,52 +49,99 @@ const LoginPage = () => {
     setValue,
     watch,
     formState: { errors },
+    reset,
+    clearErrors,
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       phone: '',
+      email: '',
       acceptTerms: false,
     },
   });
 
   const acceptTerms = watch('acceptTerms');
 
-  const onSubmit = async (data: LoginFormData) => {
-    // Validate phone number
-    const phoneRegex = /^[5-9][0-9]{9}$/;
-    if (!phoneRegex.test(data.phone)) {
-      toast.error('Please enter a valid phone number');
-      return;
-    }
+  const handleTabChange = (value: string) => {
+    setAuthMethod(value as 'phone' | 'email');
+    reset({
+      phone: '',
+      email: '',
+      acceptTerms: acceptTerms
+    });
+    clearErrors();
+  };
 
+  const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
 
     try {
-      // For development mode, skip OTP API and redirect directly
-      if (import.meta.env.DEV && import.meta.env.VITE_SKIP_OTP === 'true') {
+      if (authMethod === 'phone') {
+        // Validate phone number
+        const phoneRegex = /^[5-9][0-9]{9}$/;
+        if (!data.phone || !phoneRegex.test(data.phone)) {
+          toast.error('Please enter a valid phone number');
+          setIsLoading(false);
+          return;
+        }
+
+        // For development mode, skip OTP API and redirect directly
+        if (import.meta.env.DEV && import.meta.env.VITE_SKIP_OTP === 'true') {
+          const searchQuery = new URLSearchParams({
+            m: btoa(data.phone),
+            cd: btoa(countryCode),
+          });
+          navigate(`${ROUTES.AUTH.OTP}?${searchQuery}`);
+          return;
+        }
+
+        // Send OTP
+        const response = await authService.sendOTP(countryCode, data.phone);
+        if (response.success) {
+          toast.success('OTP sent successfully to your WhatsApp!');
+
+          // Navigate to OTP page with encoded phone and country code
+          const searchQuery = new URLSearchParams({
+            m: btoa(data.phone),
+            cd: btoa(countryCode),
+          });
+          navigate(`${ROUTES.AUTH.OTP}?${searchQuery}`);
+        } else {
+          toast.error(response.errorMessage || 'Failed to send OTP');
+        }
+      } else {
+        // Email Auth Flow
+        if (!data.email) {
+          toast.error('Please enter a valid email');
+          setIsLoading(false);
+          return;
+        }
+
+        // For development mode, skip OTP API and redirect directly
+        // if (import.meta.env.DEV && import.meta.env.VITE_SKIP_OTP === 'true') {
+        //   const searchQuery = new URLSearchParams({
+        //     e: btoa(data.email),
+        //   });
+        //   navigate(`${ROUTES.AUTH.OTP}?${searchQuery}`);
+        //   return;
+        // }
+
+        // Send OTP to email
+        const response = await authService.sendEmailOTP(data.email);
+
+        if (!response.success) {
+          toast.error(response.errorMessage || 'Failed to send OTP');
+          setIsLoading(false);
+          return;
+        }
+
+        toast.success(`OTP sent to ${data.email}`);
         const searchQuery = new URLSearchParams({
-          m: btoa(data.phone),
-          cd: btoa(countryCode),
+          e: btoa(data.email),
         });
         navigate(`${ROUTES.AUTH.OTP}?${searchQuery}`);
-        return;
       }
 
-      // Send OTP
-      // const response = await authService.sendOTP(countryCode, data.phone);
-      // if (response.success) {
-      //   toast.success('OTP sent successfully to your WhatsApp!');
-      toast.success('Use OTP 123456 to login');
-
-      // Navigate to OTP page with encoded phone and country code
-      const searchQuery = new URLSearchParams({
-        m: btoa(data.phone),
-        cd: btoa(countryCode),
-      });
-      navigate(`${ROUTES.AUTH.OTP}?${searchQuery}`);
-      // } else {
-      //   toast.error(response.errorMessage || 'Failed to send OTP');
-      // }
     } catch (error) {
       console.error('🔐 Login: Error sending OTP', error);
       toast.error('An error occurred. Please try again.');
@@ -98,32 +162,66 @@ const LoginPage = () => {
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl">Login or Sign up</CardTitle>
           <CardDescription>
-            Enter your phone number to receive an OTP on WhatsApp
+            {authMethod === 'phone'
+              ? 'Enter your phone number to receive an OTP on WhatsApp'
+              : 'Enter your email to receive an OTP'}
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {/* Only show tabs if both methods are enabled */}
+          {showTabs && (
+            <Tabs defaultValue={authConfig.defaultMethod} value={authMethod} onValueChange={handleTabChange} className="w-full mb-6">
+              <TabsList className="grid w-full grid-cols-2">
+                {authConfig.enablePhone && <TabsTrigger value="phone">Phone</TabsTrigger>}
+                {authConfig.enableEmail && <TabsTrigger value="email">Email</TabsTrigger>}
+              </TabsList>
+            </Tabs>
+          )}
+
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {/* Phone */}
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
-              <div className="relative">
-                <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-muted-foreground">
-                  <Phone className="h-4 w-4" />
-                  <span className="text-sm font-medium">+91</span>
+            {authMethod === 'phone' ? (
+              /* Phone */
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone Number</Label>
+                <div className="relative">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-muted-foreground">
+                    <Phone className="h-4 w-4" />
+                    <span className="text-sm font-medium">+91</span>
+                  </div>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="9876543210"
+                    className="pl-20"
+                    maxLength={10}
+                    {...register('phone')}
+                  />
                 </div>
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="9876543210"
-                  className="pl-20"
-                  maxLength={10}
-                  {...register('phone')}
-                />
+                {errors.phone && (
+                  <p className="text-sm text-destructive">{errors.phone.message}</p>
+                )}
               </div>
-              {errors.phone && (
-                <p className="text-sm text-destructive">{errors.phone.message}</p>
-              )}
-            </div>
+            ) : (
+              /* Email */
+              <div className="space-y-2">
+                <Label htmlFor="email">Email Address</Label>
+                <div className="relative">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-muted-foreground">
+                    <Mail className="h-4 w-4" />
+                  </div>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="john@example.com"
+                    className="pl-10"
+                    {...register('email')}
+                  />
+                </div>
+                {errors.email && (
+                  <p className="text-sm text-destructive">{errors.email.message}</p>
+                )}
+              </div>
+            )}
 
             {/* Terms & Conditions */}
             <div className="flex items-start space-x-2">

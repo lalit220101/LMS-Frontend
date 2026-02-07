@@ -15,6 +15,10 @@ export const API_ENDPOINTS = {
     MENTOR_CURRENT: '/Session/currentMentor',
     // Get list of universities for login dropdown
     UNIVERSITIES: '/Organisation/Universities/',
+    // Email authentication endpoints
+    EMAIL_SEND_OTP: '/auth/email/send-otp',
+    EMAIL_VERIFY_OTP: '/auth/email/verify-otp',
+    EMAIL_LOGIN: '/auth/email/login',
   },
 
   // Customer (v2 endpoints prioritized)

@@ -304,4 +304,81 @@ export const authService = {
       payload: response.data,
     };
   },
+
+  /**
+   * Email Authentication: Send OTP to email
+   * Backend: POST /auth/email/send-otp
+   */
+  async sendEmailOTP(email: string): Promise<ApiResponse<{ message: string }>> {
+    try {
+      const response = await apiClient.post(
+        API_ENDPOINTS.AUTH.EMAIL_SEND_OTP,
+        { email }
+      );
+
+      return {
+        success: true,
+        payload: response.data,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        errorMessage: 'Failed to send OTP to email',
+      };
+    }
+  },
+
+  /**
+   * Email Authentication: Verify OTP
+   * Backend: POST /auth/email/verify-otp
+   */
+  async verifyEmailOTP(email: string, otp: string): Promise<ApiResponse<{ message: string }>> {
+    try {
+      const response = await apiClient.post(
+        API_ENDPOINTS.AUTH.EMAIL_VERIFY_OTP,
+        { email, otp }
+      );
+
+      return {
+        success: true,
+        payload: response.data,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        errorMessage: 'OTP verification failed',
+      };
+    }
+  },
+
+  /**
+   * Email Authentication: Complete login after OTP verification
+   * Backend: POST /auth/email/login
+   * Returns: { CustId: bigint, Bearer: string } directly
+   */
+  async authenticateCustomerByEmail(email: string): Promise<ApiResponse<CustomerLoginResponse>> {
+    try {
+      const response = await apiClient.post<CustomerLoginResponse>(
+        API_ENDPOINTS.AUTH.EMAIL_LOGIN,
+        { email }
+      );
+
+      if (!response.data || typeof response.data !== 'object') {
+        return {
+          success: false,
+          errorMessage: 'Invalid response from server',
+        };
+      }
+
+      return {
+        success: true,
+        payload: response.data,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        errorMessage: 'Email authentication failed',
+      };
+    }
+  },
 };
