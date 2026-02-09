@@ -18,6 +18,8 @@ import { cn } from '@/lib/utils';
 
 import { format, parseISO, isValid } from 'date-fns';
 
+const DEFAULT_THUMBNAIL = "https://firebasestorage.googleapis.com/v0/b/acceleratorx-lms.firebasestorage.app/o/class-recordings%2F1768452805123_thumbnail_AcceleratorX_Thumbnail.jpeg?alt=media&token=03672b60-0d01-434d-af1a-e00781fc4fcb";
+
 const ClassDetailPage = () => {
   const { classId } = useParams<{ classId: string }>();
   const { selectedBatchId } = useBatchStore();
@@ -144,26 +146,20 @@ const ClassDetailPage = () => {
   }
 
   return (
-    <div className="relative container mx-auto mt-20 grid grid-cols-3 gap-8">
+    <div className="relative container mx-auto mt-20 grid grid-cols-1 lg:grid-cols-3 gap-8">
       {/* Left side - Class Details Card */}
-      <div className="col-span-2 space-y-6 border-r pr-8">
+      <div className="lg:col-span-2 space-y-6 border-r pr-8">
 
 
         {/* Class Card Detail View */}
         <Card className={`overflow-hidden ${getCardStyling()} p-0`}>
           {/* Thumbnail */}
           <div className="relative rounded-md bg-muted">
-            {classDetails.thumbnailUrl ? (
-              <img
-                src={classDetails.thumbnailUrl}
-                alt={classDetails.title}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="h-full w-full flex items-center justify-center">
-                <Play className="h-16 w-16 text-muted-foreground" />
-              </div>
-            )}
+            <img
+              src={classDetails.thumbnailUrl || DEFAULT_THUMBNAIL}
+              alt={classDetails.title}
+              className="h-full w-full object-contain"
+            />
             <div className="absolute top-4 left-4">
               {getStatusBadge()}
             </div>
@@ -333,9 +329,9 @@ const ClassDetailPage = () => {
                 >
                   <div className="relative aspect-video w-32 h-fit bg-muted rounded-xl overflow-hidden shrink-0 shadow-md">
                     <img
-                      src={item.thumbnailUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=225&fit=crop'}
+                      src={item.thumbnailUrl || DEFAULT_THUMBNAIL}
                       alt={item.title}
-                      className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                      className="w-full h-full object-contain transition-transform group-hover:scale-105"
                     />
                     {item.id === classId && (
                       <div className="absolute inset-0 bg-primary/20 flex items-center justify-center text-primary backdrop-blur-[1px]">

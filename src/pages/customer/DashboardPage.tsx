@@ -121,7 +121,7 @@ const DashboardPage = () => {
   }, [universityEnrollments]);
 
   return (
-    <div className="space-y-8 mt-20">
+    <div className="space-y-6 sm:space-y-8">
       <PageHeader
         title={`Welcome back, ${customer?.name || 'Student'}!`}
         description="Here's what's happening with your learning journey"
@@ -136,11 +136,11 @@ const DashboardPage = () => {
         >
           <Card className="border-primary/20 bg-linear-to-r from-primary/5 via-primary/10 to-primary/5">
             <CardContent className="px-4">
-              <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <GraduationCap className="h-6 w-6" />
                 </div>
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="text-lg font-semibold">{user.universityContext.universityName}</h3>
                     <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
@@ -173,7 +173,7 @@ const DashboardPage = () => {
 
       {/* Stats Grid */}
       <motion.div
-        className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+        className="grid gap-4 grid-cols-2 lg:grid-cols-4"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -239,13 +239,13 @@ const DashboardPage = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
-                className="col-span-1 md:col-span-2 relative"
+                className="col-span-2 relative"
               >
                 <Card className='bg-transparent border-none p-0'>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 ">
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <GraduationCap className="h-5 w-5 text-primary" />
-                      University Exclusive
+                    <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                      <GraduationCap className="h-5 w-5 text-primary shrink-0" />
+                      <span className="truncate">University Exclusive</span>
                     </CardTitle>
                     {universityEnrollments.length > 1 && (
                       <div className="flex gap-2">
@@ -327,7 +327,7 @@ const DashboardPage = () => {
         )}
       </motion.div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 grid-cols-1 lg:grid-cols-2">
         {/* Learning Progress */}
         <div className='flex flex-col gap-4'>
           <motion.div

@@ -22,6 +22,8 @@ import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
+const DEFAULT_THUMBNAIL = "https://firebasestorage.googleapis.com/v0/b/acceleratorx-lms.firebasestorage.app/o/class-recordings%2F1768452805123_thumbnail_AcceleratorX_Thumbnail.jpeg?alt=media&token=03672b60-0d01-434d-af1a-e00781fc4fcb";
+
 const ResourceLecturePage = () => {
   const { resourceId } = useParams<{ resourceId: string }>();
   const [searchParams] = useSearchParams();
@@ -146,9 +148,9 @@ const ResourceLecturePage = () => {
   }
 
   return (
-    <div className='relative container mx-auto mt-20 grid grid-cols-3 gap-8'>
+    <div className='relative container mx-auto mt-20 grid grid-cols-1 lg:grid-cols-3 gap-8'>
       {/* left side container for video player */}
-      <div className="col-span-2 space-y-8 border-r pr-8">
+      <div className="lg:col-span-2 space-y-8 lg:border-r lg:pr-8">
         {/* Header Info */}
         <div className="flex flex-col items-start justify-start gap-4">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
@@ -313,9 +315,9 @@ const ResourceLecturePage = () => {
                 >
                   <div className="relative aspect-video w-32 h-fit bg-muted rounded-xl overflow-hidden shrink-0 shadow-md">
                     <img
-                      src={item.thumbnailUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=225&fit=crop'}
+                      src={item.thumbnailUrl || DEFAULT_THUMBNAIL}
                       alt={item.title}
-                      className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                      className="w-full h-full object-contain transition-transform group-hover:scale-105"
                     />
                     {item.id === resourceId && (
                       <div className="absolute inset-0 bg-primary/20 flex items-center justify-center text-primary backdrop-blur-[1px]">

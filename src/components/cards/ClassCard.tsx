@@ -134,7 +134,7 @@ export const ClassCard = ({
                   <img
                     src={classData.thumbnailUrl || DEFAULT_THUMBNAIL}
                     alt={classData.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                   {getStatusBadge()}
                 </div>
@@ -176,12 +176,12 @@ export const ClassCard = ({
     >
       <Card className={cn('overflow-hidden hover:shadow-lg p-0 transition-all', getCardStyling(), className)}>
         {/* Thumbnail */}
-        <div className="relative h-64 bg-muted">
+        <div className="relative bg-muted">
           <div className="h-full w-full object-cover relative" >
             <img
               src={classData.thumbnailUrl || DEFAULT_THUMBNAIL}
               alt={classData.title}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
 
             <h3 className="font-semibold line-clamp-2 absolute bottom-4 left-4 text-white">{classData.title}</h3>

@@ -1,7 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
-  Menu,
   Bell,
   Search,
   Moon,
@@ -28,13 +27,14 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useUIStore, useAuthStore, useNotificationStore } from '@/store';
 import { BatchSelector } from '@/components/common';
 import { ROUTES } from '@/routes/paths';
 
 export const TopNavbar = () => {
   const navigate = useNavigate();
-  const { theme, toggleTheme, openSidebar, openSearch, isMobile } = useUIStore();
+  const { theme, toggleTheme, openSearch, isMobile } = useUIStore();
   const { customer, logout } = useAuthStore();
   const { unreadCount } = useNotificationStore();
   // const { items: cartItems } = useCartStore();
@@ -49,12 +49,8 @@ export const TopNavbar = () => {
       <div className="flex h-full items-center justify-between px-4 lg:px-6">
         {/* Left section */}
         <div className="flex items-center gap-4">
-          {/* Mobile menu button */}
-          {isMobile && (
-            <Button variant="ghost" size="icon" onClick={openSidebar}>
-              <Menu className="h-5 w-5" />
-            </Button>
-          )}
+          {/* Mobile sidebar trigger */}
+          <SidebarTrigger className="lg:hidden" />
           {/* Batch Selector */}
           <BatchSelector />
 
