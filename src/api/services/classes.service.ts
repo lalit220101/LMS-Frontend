@@ -19,6 +19,11 @@ interface BackendClass {
   Status: string;
   Active: boolean;
   Deleted: boolean;
+  Recording?: {
+    Id: string;
+    VimeoReference: string;
+    ThumbnailURL?: string;
+  } | null;
 }
 
 // Helper function to transform backend class data to frontend format
@@ -31,7 +36,7 @@ const transformClassData = (backendClass: BackendClass): Class => {
   const minutes = durationMinutes % 60;
   const duration = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
 
-  return {
+  const transformed = {
     id: backendClass.Id,
     title: backendClass.Topic,
     description: backendClass.Description,
@@ -49,11 +54,17 @@ const transformClassData = (backendClass: BackendClass): Class => {
     status: backendClass.Status as ClassStatus,
     isInteractive: backendClass.IsInteractiveClass,
     meetingUrl: backendClass.ZoomClassURL,
-    recordingUrl: undefined, // TODO: Get from backend when available
+    recordingId: backendClass.Recording?.Id,
+    recordingUrl: backendClass.Recording?.Id
+      ? `/resources/lecture/${backendClass.Recording.Id}`
+      : undefined,
+    hasRecording: !!backendClass.Recording,
     thumbnailUrl: backendClass.ImageUrl,
     createdAt: backendClass.ClassStartDateTime, // TODO: Get actual createdAt when available
     updatedAt: backendClass.ClassStartDateTime, // TODO: Get actual updatedAt when available
   };
+
+  return transformed;
 };
 
 // Helper to get custId from auth store

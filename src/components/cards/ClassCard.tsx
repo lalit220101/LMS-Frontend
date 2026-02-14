@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Clock, Calendar } from 'lucide-react';
+import { Clock, Calendar, Video } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -23,7 +23,12 @@ export const ClassCard = ({
   variant = 'default',
   className,
 }: ClassCardProps) => {
-  const classUrl = generateRoute(ROUTES.CUSTOMER.CLASS_DETAIL, { classId: classData.id });
+  // Determine the URL to navigate to
+  // For completed classes with recordings, go directly to recording
+  // Otherwise, go to class detail page
+  const classUrl = classData.status === 'COMPLETED' && classData.hasRecording && classData.recordingUrl
+    ? classData.recordingUrl
+    : generateRoute(ROUTES.CUSTOMER.CLASS_DETAIL, { classId: classData.id });
 
   // Format date
   const formatDate = (dateString: string) => {
@@ -100,17 +105,39 @@ export const ClassCard = ({
         whileHover={{ y: -2 }}
       >
         <Link to={classUrl}>
-          <Card className={cn('hover:shadow-md transition-shadow', getCardStyling(), className)}>
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-medium truncate">{classData.title}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {formatDate(classData.date)} • {classData.time}
-                  </p>
-                </div>
+          <Card className={cn('hover:shadow-md transition-shadow overflow-hidden', getCardStyling(), className)}>
+            {/* Thumbnail */}
+            <div className="relative  w-full bg-muted">
+              <img
+                src={classData.thumbnailUrl || DEFAULT_THUMBNAIL}
+                alt={classData.title}
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute top-2 left-2">
                 {getStatusBadge()}
               </div>
+              {classData.hasRecording && classData.status === 'COMPLETED' && (
+                <div className="absolute top-2 right-2">
+                  <Badge variant="secondary" className="bg-purple-600 text-white hover:bg-purple-700">
+                    <Video className="h-3 w-3 mr-1" />
+                    Recording
+                  </Badge>
+                </div>
+              )}
+              {classData.duration && (
+                <div className="absolute bottom-2 right-2">
+                  <Badge variant="secondary" className="bg-black/60 text-white text-xs">
+                    {classData.duration}
+                  </Badge>
+                </div>
+              )}
+            </div>
+
+            <CardContent className="p-3">
+              <h3 className="font-semibold text-sm line-clamp-1 mb-1">{classData.title}</h3>
+              <p className="text-xs text-muted-foreground">
+                {formatDate(classData.date)} • {classData.time}
+              </p>
             </CardContent>
           </Card>
         </Link>
@@ -130,7 +157,7 @@ export const ClassCard = ({
             <CardContent className="p-4">
               <div className="flex gap-4">
                 {/* Thumbnail */}
-                <div className="relative h-24 w-40 shrink-0 rounded-lg overflow-hidden bg-muted">
+                <div className="relative shrink-0 rounded-lg overflow-hidden bg-muted">
                   <img
                     src={classData.thumbnailUrl || DEFAULT_THUMBNAIL}
                     alt={classData.title}
@@ -190,6 +217,14 @@ export const ClassCard = ({
           <div className="absolute top-3 left-3">
             {getStatusBadge()}
           </div>
+          {classData.hasRecording && classData.status === 'COMPLETED' && (
+            <div className="absolute top-3 right-3">
+              <Badge variant="secondary" className="bg-purple-600 text-white hover:bg-purple-700">
+                <Video className="h-3 w-3 mr-1" />
+                Recording
+              </Badge>
+            </div>
+          )}
           {classData.duration && (
             <div className="absolute bottom-3 right-3">
               <Badge variant="secondary" className="bg-black/60 text-white">

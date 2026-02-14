@@ -19,7 +19,9 @@ export interface Class {
   status: ClassStatus;
   isInteractive: boolean;
   meetingUrl?: string;
+  recordingId?: string;
   recordingUrl?: string;
+  hasRecording?: boolean;
   thumbnailUrl?: string;
   createdAt: string;
   updatedAt: string;

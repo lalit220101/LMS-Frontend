@@ -253,16 +253,20 @@ const ClassDetailPage = () => {
                 {getButtonProps().text}
               </Button>
             ) : classDetails.status === 'COMPLETED' ? (
-              <Button size="lg" className={getButtonProps().className} asChild>
-                <Link
-                  to={classDetails.recordingUrl || ROUTES.CUSTOMER.RESOURCES}
-                  rel="noopener noreferrer"
-                >
+              classDetails.hasRecording ? (
+                <Button size="lg" className={getButtonProps().className} asChild>
+                  <Link to={classDetails.recordingUrl!}>
+                    <Video className="mr-2 h-5 w-5" />
+                    Watch Recording
+                    <ExternalLink className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              ) : (
+                <Button size="lg" disabled variant="outline">
                   <Video className="mr-2 h-5 w-5" />
-                  {getButtonProps().text}
-                  <ExternalLink className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
+                  Recording Not Available
+                </Button>
+              )
             ) : (
               <Button size="lg" className={getButtonProps().className}>
                 {getButtonProps().text}

@@ -1,17 +1,22 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, Filter, Grid, List, ArrowUpDown } from 'lucide-react';
+import { Calendar, ArrowUpDown, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PaginationControls } from '@/components/ui/pagination';
-import { ClassCard } from '@/components/cards';
+import { FeaturedClassCard, ClassCard } from '@/components/cards';
 import { PageHeader, EmptyState } from '@/components/common';
 import { classesService } from '@/api';
 import { useBatchStore } from '@/store';
 import type { Class, ClassFilters } from '@/types';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,13 +24,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-type ViewMode = 'grid' | 'list';
-type TabValue = 'live' | 'all' | 'upcoming' | 'completed';
+type FilterValue = 'all' | 'live' | 'upcoming' | 'completed';
 type SortOption = 'title' | 'createdAt' | 'startDate';
 
 const ClassesPage = () => {
-  const [viewMode, setViewMode] = useState<ViewMode>('grid');
-  const [activeTab, setActiveTab] = useState<TabValue>('live');
+  const [statusFilter, setStatusFilter] = useState<FilterValue>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [sortBy, setSortBy] = useState<SortOption>('startDate');
@@ -36,13 +39,13 @@ const ClassesPage = () => {
 
   const filters: ClassFilters & { sortBy?: SortOption; sortOrder?: 'asc' | 'desc' } = {
     Status:
-      activeTab === 'all'
+      statusFilter === 'all'
         ? undefined
-        : activeTab === 'upcoming'
+        : statusFilter === 'upcoming'
           ? 'UPCOMING'
-          : activeTab === 'completed'
+          : statusFilter === 'completed'
             ? 'COMPLETED'
-            : activeTab === 'live'
+            : statusFilter === 'live'
               ? 'JOIN'
               : undefined,
     batchId: selectedBatchId || undefined,
@@ -71,6 +74,16 @@ const ClassesPage = () => {
     classItem.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  // Get featured class (first live or upcoming class)
+  const featuredClass = filteredClasses.find(
+    (c: Class) => c.status === 'JOIN' || c.status === 'UPCOMING'
+  );
+
+  // Remaining classes (excluding featured)
+  const remainingClasses = featuredClass
+    ? filteredClasses.filter((c: Class) => c.id !== featuredClass.id)
+    : filteredClasses;
+
   const sortOptions = [
     { value: 'title' as const, label: 'Title' },
     { value: 'startDate' as const, label: 'Start Date' },
@@ -88,24 +101,29 @@ const ClassesPage = () => {
   };
 
   return (
-    <div className="space-y-6 mt-20 ">
+    <div className="space-y-6 mt-20">
       <PageHeader
         title="My Classes"
         description="View and manage your enrolled classes"
       />
 
-      {/* Filters and View Toggle */}
+      {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
-        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabValue)}>
-          <TabsList>
-            <TabsTrigger value="live">Live</TabsTrigger>
-            <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-            <TabsTrigger value="completed">Completed</TabsTrigger>
-            <TabsTrigger value="all">All Classes</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <div className="flex gap-3 w-full sm:w-auto">
+          {/* Status Filter */}
+          <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as FilterValue)}>
+            <SelectTrigger className="w-[140px]">
+              <SelectValue placeholder="Filter" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Classes</SelectItem>
+              <SelectItem value="live">Live</SelectItem>
+              <SelectItem value="upcoming">Upcoming</SelectItem>
+              <SelectItem value="completed">Completed</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <div className="flex gap-2 w-full sm:w-auto">
+          {/* Search */}
           <div className="relative flex-1 sm:flex-none">
             <Input
               placeholder="Search classes..."
@@ -113,90 +131,82 @@ const ClassesPage = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 sm:w-64"
             />
-            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          </div>
-
-          {/* Sort Dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon">
-                <ArrowUpDown className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {sortOptions.map((option) => (
-                <DropdownMenuItem
-                  key={option.value}
-                  onClick={() => handleSortChange(option.value)}
-                  className="cursor-pointer"
-                >
-                  {option.label}
-                  {sortBy === option.value && (
-                    <span className="ml-2">{sortOrder === 'asc' ? '↑' : '↓'}</span>
-                  )}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <div className="flex border rounded-md">
-            <Button
-              variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-              size="icon"
-              onClick={() => setViewMode('grid')}
-            >
-              <Grid className="h-4 w-4" />
-            </Button>
-            <Button
-              variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-              size="icon"
-              onClick={() => setViewMode('list')}
-            >
-              <List className="h-4 w-4" />
-            </Button>
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           </div>
         </div>
+
+        {/* Sort Dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm">
+              <ArrowUpDown className="h-4 w-4 mr-2" />
+              Sort
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {sortOptions.map((option) => (
+              <DropdownMenuItem
+                key={option.value}
+                onClick={() => handleSortChange(option.value)}
+                className="cursor-pointer"
+              >
+                {option.label}
+                {sortBy === option.value && (
+                  <span className="ml-2">{sortOrder === 'asc' ? '↑' : '↓'}</span>
+                )}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
-      {/* Classes Grid/List */}
+      {/* Content */}
       {isLoading ? (
-        <div className={viewMode === 'grid'
-          ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3'
-          : 'space-y-4'
-        }>
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="rounded-lg border p-4">
-              <Skeleton className="h-40 w-full rounded-md mb-4" />
-              <Skeleton className="h-4 w-3/4 mb-2" />
-              <Skeleton className="h-3 w-1/2" />
+        <div className="space-y-6">
+          {/* Featured skeleton */}
+          <div className="rounded-lg border p-8">
+            <div className="flex gap-6">
+              <Skeleton className="h-64 w-80 rounded-lg" />
+              <div className="flex-1 space-y-4">
+                <Skeleton className="h-8 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-12 w-32 mt-6" />
+              </div>
             </div>
-          ))}
+          </div>
+          {/* List skeletons */}
+          <div className="space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="rounded-lg border p-4">
+                <Skeleton className="h-12 w-full" />
+              </div>
+            ))}
+          </div>
         </div>
       ) : filteredClasses.length > 0 ? (
         <>
-          <motion.div
-            className={viewMode === 'grid'
-              ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3'
-              : 'space-y-4'
-            }
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-          >
-            {filteredClasses.map((classItem: Class, index: number) => (
-              <motion.div
-                key={classItem.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
+          {/* Featured Class */}
+          <div className='grid grid-cols-2 gap-4'>
 
-              >
-                <ClassCard
-                  classData={classItem}
-                  variant={viewMode === 'list' ? 'horizontal' : 'default'}
-                />
-              </motion.div>
-            ))}
-          </motion.div>
+            {featuredClass && <FeaturedClassCard classData={featuredClass} />}
+          </div>
+
+          {/* Remaining Classes */}
+          {remainingClasses.length > 0 && (
+            <div>
+              <h2 className="text-xl font-semibold mb-4">All Classes</h2>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {remainingClasses.map((classItem: Class) => (
+                  <ClassCard
+                    key={classItem.id}
+                    classData={classItem}
+                    variant="compact"
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
