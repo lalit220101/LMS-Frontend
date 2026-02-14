@@ -158,33 +158,37 @@ const LoginPage = () => {
         <p className="text-muted-foreground mt-1">Learning Management System</p>
       </div>
 
-      <Card className="border-0 shadow-none lg:border lg:shadow-sm">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl">Login or Sign up</CardTitle>
-          <CardDescription>
+      <Card className="border-0 shadow-none bg-transparent py-6">
+        <CardHeader className="space-y-1 px-0">
+          <CardTitle className="text-3xl font-bold text-white">Sign In</CardTitle>
+          <CardDescription className="text-gray-400">
             {authMethod === 'phone'
               ? 'Enter your phone number to receive an OTP on WhatsApp'
-              : 'Enter your email to receive an OTP'}
+              : 'Login to your LMS to access exclusive content that industry leaders has to offer.'}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-0">
           {/* Only show tabs if both methods are enabled */}
           {showTabs && (
             <Tabs defaultValue={authConfig.defaultMethod} value={authMethod} onValueChange={handleTabChange} className="w-full mb-6">
-              <TabsList className="grid w-full grid-cols-2">
-                {authConfig.enablePhone && <TabsTrigger value="phone">Phone</TabsTrigger>}
-                {authConfig.enableEmail && <TabsTrigger value="email">Email</TabsTrigger>}
+              <TabsList className="grid w-full grid-cols-2 bg-white/10 text-gray-400">
+                {authConfig.enablePhone &&
+                  <TabsTrigger value="phone" className="data-[state=active]:bg-white/20 data-[state=active]:text-white">Phone</TabsTrigger>
+                }
+                {authConfig.enableEmail &&
+                  <TabsTrigger value="email" className="data-[state=active]:bg-white/20 data-[state=active]:text-white">Email</TabsTrigger>
+                }
               </TabsList>
             </Tabs>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {authMethod === 'phone' ? (
               /* Phone */
               <div className="space-y-2">
-                <Label htmlFor="phone">Phone Number</Label>
+                <Label htmlFor="phone" className="text-gray-300">Phone Number</Label>
                 <div className="relative">
-                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-muted-foreground">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-gray-400">
                     <Phone className="h-4 w-4" />
                     <span className="text-sm font-medium">+91</span>
                   </div>
@@ -192,36 +196,38 @@ const LoginPage = () => {
                     id="phone"
                     type="tel"
                     placeholder="9876543210"
-                    className="pl-20"
+                    className="pl-20 bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus-visible:ring-primary/50 focus-visible:border-primary"
                     maxLength={10}
                     {...register('phone')}
                   />
                 </div>
                 {errors.phone && (
-                  <p className="text-sm text-destructive">{errors.phone.message}</p>
+                  <p className="text-sm text-red-400">{errors.phone.message}</p>
                 )}
               </div>
             ) : (
               /* Email */
               <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
+                <Label htmlFor="email" className="text-gray-300">Email Address</Label>
                 <div className="relative">
-                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-muted-foreground">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-gray-400">
                     <Mail className="h-4 w-4" />
                   </div>
                   <Input
                     id="email"
                     type="email"
-                    placeholder="john@example.com"
-                    className="pl-10"
+                    placeholder="johndoe@gmail.com"
+                    className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-gray-500 rounded-full h-12 focus-visible:ring-primary/50 focus-visible:border-primary"
                     {...register('email')}
                   />
                 </div>
                 {errors.email && (
-                  <p className="text-sm text-destructive">{errors.email.message}</p>
+                  <p className="text-sm text-red-400">{errors.email.message}</p>
                 )}
               </div>
             )}
+            {/* Password Field Placeholder (if needed based on screenshot, but logic uses OTP) */}
+            {/* Note: Screenshot showed Password field, but logic is all OTP based. Staying with OTP logic as per code. */}
 
             {/* Terms & Conditions */}
             <div className="flex items-start space-x-2">
@@ -229,15 +235,16 @@ const LoginPage = () => {
                 id="acceptTerms"
                 checked={acceptTerms}
                 onCheckedChange={(checked) => setValue('acceptTerms', checked as boolean)}
+                className="border-white/30 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
               />
               <div className="grid gap-1.5 leading-none">
                 <label
                   htmlFor="acceptTerms"
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer text-gray-400"
                 >
                   I accept the Terms & Conditions
                 </label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-gray-500">
                   By continuing, you agree to our{' '}
                   <Link to="/terms" className="text-primary hover:underline">Terms of Service</Link>
                   {' '}and{' '}
@@ -246,7 +253,7 @@ const LoginPage = () => {
               </div>
             </div>
             {errors.acceptTerms && (
-              <p className="text-sm text-destructive">{errors.acceptTerms.message}</p>
+              <p className="text-sm text-red-400">{errors.acceptTerms.message}</p>
             )}
 
             {/* Submit */}

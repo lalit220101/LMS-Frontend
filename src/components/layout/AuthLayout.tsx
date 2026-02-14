@@ -1,125 +1,179 @@
 import { Outlet } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from 'motion/react';
+import { useState, useEffect } from 'react';
 
 const AuthLayout = () => {
+  const [showTyping, setShowTyping] = useState(true);
+
+  // Mouse position for parallax effect
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  // Smooth spring animation for mouse movement
+  const mouseX = useSpring(x, { stiffness: 40, damping: 20 });
+  const mouseY = useSpring(y, { stiffness: 40, damping: 20 });
+
+  // Parallax transforms
+  // Moon moves slower (background)
+  const moonX = useTransform(mouseX, [-1, 1], [10, -10]);
+  const moonY = useTransform(mouseY, [-1, 1], [10, -10]);
+
+  // Astronaut moves faster (foreground)
+  const astroX = useTransform(mouseX, [-1, 1], [-20, 20]);
+  const astroY = useTransform(mouseY, [-1, 1], [-20, 20]);
+  const astroRotate = useTransform(mouseX, [-1, 1], [-5, 5]);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const { innerWidth, innerHeight } = window;
+    // Normalize coordinates -1 to 1
+    const xPct = (e.clientX / innerWidth - 0.5) * 2;
+    const yPct = (e.clientY / innerHeight - 0.5) * 2;
+
+    x.set(xPct);
+    y.set(yPct);
+  };
+
+  // Hide typing animation after typing completes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowTyping(false);
+    }, 5000); // 5 seconds: enough for typing to complete + small pause
+    return () => clearTimeout(timer);
+  }, []);
+
+  const typingText = "Validating Access at AcceleratorX Skillverse...";
+  const TYPING_DELAY = 5; // Total time for typing sequence in seconds (matches setTimeout)
+
   return (
-    <div className="min-h-screen flex bg-background">
-      {/* Left side - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-primary p-12 flex-col justify-between">
-        <div>
+    <div
+      className="min-h-screen flex bg-black overflow-hidden relative"
+      onMouseMove={handleMouseMove}
+    >
+      {/* Step 0: Typing Animation Overlay */}
+      <AnimatePresence>
+        {showTyping && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
+            className="absolute inset-0 z-50 flex items-center justify-center bg-black"
           >
-            <h1 className="text-4xl font-bold text-primary-foreground">
-              AcceleratorX
-            </h1>
-            <p className="text-primary-foreground/80 mt-2 text-lg">
-              Learning Management System
-            </p>
+            {/* Moon in background during typing */}
+            <div className="absolute top-0 right-0 w-[500px] h-[500px] opacity-40">
+              <img
+                src="/lms-login/moon.webp"
+                alt="Moon"
+                className="w-full h-full object-contain"
+              />
+            </div>
+
+            {/* Terminal-style typing box */}
+            <div className="relative z-10">
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.3 }}
+                className="border-2 border-blue-500/70 bg-black/80 backdrop-blur-sm rounded-lg px-12 py-8 shadow-2xl shadow-blue-500/20"
+              >
+                <motion.p className="text-2xl md:text-3xl font-mono text-white/90">
+                  {typingText.split('').map((char, index) => (
+                    <motion.span
+                      key={index}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{
+                        duration: 0.05,
+                        delay: index * 0.08, // Typing speed
+                      }}
+                    >
+                      {char}
+                    </motion.span>
+                  ))}
+                  {/* Blinking cursor */}
+                  <motion.span
+                    className="inline-block w-0.5 h-6 bg-white/90 ml-1 align-middle"
+                    animate={{ opacity: [1, 0, 1] }}
+                    transition={{ duration: 0.8, repeat: Infinity }}
+                  />
+                </motion.p>
+              </motion.div>
+            </div>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Scrollable Form Container - Left Side */}
+      <div className="flex-1 flex flex-col justify-center p-6 lg:p-12 z-30 overflow-y-auto h-screen relative">
+        {/* Logo for mobile/desktop if needed, or just keep it simple */}
+        <div className="mb-8 lg:mb-0">
+          {/* Optional logo placement */}
         </div>
 
+        {/* Step 3: Form fades in */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3, duration: 0.5 }}
-          className="space-y-6"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: TYPING_DELAY + 0.8, ease: "easeOut" }}
+          className="w-full max-w-md mx-auto"
         >
-          <div className="flex items-start gap-4">
-            <div className="h-12 w-12 rounded-full bg-primary-foreground/10 flex items-center justify-center">
-              <svg
-                className="h-6 w-6 text-primary-foreground"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                />
-              </svg>
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-primary-foreground">
-                Learn from Experts
-              </h3>
-              <p className="text-primary-foreground/70">
-                Industry professionals as your mentors
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-4">
-            <div className="h-12 w-12 rounded-full bg-primary-foreground/10 flex items-center justify-center">
-              <svg
-                className="h-6 w-6 text-primary-foreground"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"
-                />
-              </svg>
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-primary-foreground">
-                Industry Recognized Certificates
-              </h3>
-              <p className="text-primary-foreground/70">
-                Boost your career with verified credentials
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-4">
-            <div className="h-12 w-12 rounded-full bg-primary-foreground/10 flex items-center justify-center">
-              <svg
-                className="h-6 w-6 text-primary-foreground"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                />
-              </svg>
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-primary-foreground">
-                Job Ready
-              </h3>
-              <p className="text-primary-foreground/70">
-                Get placed in top companies
-              </p>
-            </div>
-          </div>
+          <Outlet />
         </motion.div>
 
-        <p className="text-primary-foreground/60 text-sm">
-          © {new Date().getFullYear()} AcceleratorX. All rights reserved.
+        <p className="text-white/40 text-sm mt-8 text-center lg:text-left relative z-50">
+          © {new Date().getFullYear()} AcceleratorX <br className="lg:hidden" /> All rights reserved.
         </p>
       </div>
 
-      {/* Right side - Auth forms */}
-      <div className="flex-1 flex items-center justify-center p-6 lg:p-12">
+      {/* Parallax Space Theme - Right Side */}
+      <div className="hidden lg:flex lg:w-3/5 relative overflow-hidden items-center justify-center h-screen top-0">
+        {/* Step 1: Moon slides in */}
         <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          className="w-full max-w-md"
+          initial={{ scale: 1.2, x: 50, opacity: 0 }}
+          animate={{ scale: 1, x: 0, opacity: 1 }}
+          transition={{ duration: 1.5, delay: TYPING_DELAY, ease: "easeOut" }}
+          className="absolute -top-10 -right-20 w-[600px] h-[600px] z-10"
         >
-          <Outlet />
+          <motion.img
+            style={{ x: moonX, y: moonY }}
+            src="/lms-login/moon.webp"
+            alt="Moon"
+            className="w-full h-full object-contain opacity-90"
+          />
+        </motion.div>
+
+        {/* Step 2: Astronaut slides in */}
+        {/* Wrapper handles the Entrance Slide */}
+        <motion.div
+          initial={{ x: -250, scale: 1.3, opacity: 0 }}
+          animate={{ x: 0, scale: 1, opacity: 1 }}
+          transition={{ duration: 1.5, delay: TYPING_DELAY, ease: "easeInOut" }}
+          className="relative z-20 w-[400px]"
+        >
+          {/* Inner handles Parallax + Hover */}
+          <motion.div
+            style={{
+              x: astroX,
+              y: astroY,
+              rotate: astroRotate
+            }}
+            animate={{
+              y: [0, -15, 0], // Gentle hovering idle animation
+            }}
+            transition={{
+              y: {
+                duration: 4,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }
+            }}
+          >
+            <img
+              src="/lms-login/astro.webp"
+              alt="Astronaut"
+              className="w-full h-full object-contain drop-shadow-2xl"
+            />
+          </motion.div>
         </motion.div>
       </div>
     </div>
