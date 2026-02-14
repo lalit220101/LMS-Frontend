@@ -23,6 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import CustomerCalendar from '@/components/customer/CustomerCalendar';
 
 type FilterValue = 'all' | 'live' | 'upcoming' | 'completed';
 type SortOption = 'title' | 'createdAt' | 'startDate';
@@ -187,9 +188,9 @@ const ClassesPage = () => {
       ) : filteredClasses.length > 0 ? (
         <>
           {/* Featured Class */}
-          <div className='grid grid-cols-2 gap-4'>
-
+          <div className='grid grid-cols-1 lg:grid-cols-2 gap-4'>
             {featuredClass && <FeaturedClassCard classData={featuredClass} />}
+            <CustomerCalendar />
           </div>
 
           {/* Remaining Classes */}

@@ -34,7 +34,7 @@ export const FeaturedClassCard = ({ classData, className }: FeaturedClassCardPro
     const getGradient = () => {
         switch (classData.status) {
             case 'JOIN':
-                return 'from-blue-600 to-blue-800';
+                return 'from-red-500/60 to-red-700/80';
             case 'UPCOMING':
                 return 'from-orange-500/60 to-orange-700/80';
             default:

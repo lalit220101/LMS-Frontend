@@ -195,7 +195,13 @@ export const classesService = {
   /**
    * Fetch classes for a date range (calendar view). Returns simplified items: id, topic, startDateTime (ISO), status
    */
-  async getClassesForMonth(startIso: string, endIso: string, batchId?: string): Promise<Array<{ id: string; topic: string; startDateTime: string; status: string }>> {
+  async getClassesForMonth(startIso: string, endIso: string, batchId?: string): Promise<Array<{
+    id: string;
+    topic: string;
+    startDateTime: string;
+    status: string;
+    recording?: { id: string; vimeoReference: string } | null;
+  }>> {
     const custId = getCustId();
     const params: Record<string, string> = {
       StartDate: startIso,

@@ -5,11 +5,11 @@ import {
   FileText,
   // HelpCircle,
   Award,
-  Bell,
+  // Bell,
   Briefcase,
-  Wallet,
+  // Wallet,
   User,
-  ShoppingCart,
+  // ShoppingCart,
   FolderOpen,
   Rocket,
 } from 'lucide-react';
@@ -60,9 +60,9 @@ const secondaryNavItems: NavItem[] = [
 ];
 
 const accountNavItems: NavItem[] = [
-  { title: 'Cart', href: ROUTES.CUSTOMER.CART, icon: ShoppingCart },
-  { title: 'Wallet', href: ROUTES.CUSTOMER.WALLET, icon: Wallet },
-  { title: 'Notifications', href: ROUTES.CUSTOMER.NOTIFICATIONS, icon: Bell },
+  // { title: 'Cart', href: ROUTES.CUSTOMER.CART, icon: ShoppingCart },
+  // { title: 'Wallet', href: ROUTES.CUSTOMER.WALLET, icon: Wallet },
+  // { title: 'Notifications', href: ROUTES.CUSTOMER.NOTIFICATIONS, icon: Bell },
   { title: 'Profile', href: ROUTES.CUSTOMER.PROFILE, icon: User },
   // { title: 'Settings', href: ROUTES.CUSTOMER.SETTINGS, icon: Settings },
 ];

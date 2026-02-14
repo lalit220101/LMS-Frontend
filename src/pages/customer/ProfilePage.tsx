@@ -118,7 +118,7 @@ const ProfilePage = () => {
   const displayData = profile || customer;
 
   return (
-    <div className="space-y-6 mt-20">
+    <div className="space-y-6 mt-20 max-w-4xl mx-auto">
       <PageHeader
         title="My Profile"
         description="Manage your account settings"
@@ -128,7 +128,7 @@ const ProfilePage = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <Card>
+        <Card className='p-6'>
           <CardHeader>
             <CardTitle>Personal Information</CardTitle>
             <CardDescription>
@@ -141,7 +141,7 @@ const ProfilePage = () => {
               <div className="flex items-center gap-6">
                 <div className="relative">
                   <Avatar className="h-24 w-24">
-                    <AvatarImage src={displayData?.profilePicture} />
+                    <AvatarImage className='object-cover' src={displayData?.profilePicture} />
                     <AvatarFallback className="text-2xl">
                       {displayData?.name?.charAt(0) || 'U'}
                     </AvatarFallback>
@@ -162,9 +162,7 @@ const ProfilePage = () => {
                 </div>
                 <div>
                   <h3 className="text-lg font-medium">{displayData?.name}</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Customer ID: {displayData?.custId || displayData?.id}
-                  </p>
+
                 </div>
               </div>
 

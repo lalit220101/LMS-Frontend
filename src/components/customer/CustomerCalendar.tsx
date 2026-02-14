@@ -15,6 +15,7 @@ type CalendarEvent = {
   topic: string
   startDateTime: string
   status?: string
+  recording?: { id: string; vimeoReference: string } | null
 }
 
 interface CustomerCalendarProps {
@@ -78,15 +79,15 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
     const s = (status || '').toString().toUpperCase()
     switch (s) {
       case 'JOIN':
-        return 'bg-emerald-600 hover:bg-emerald-700 text-white'
+        return 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
       case 'UPCOMING':
-        return 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-700 dark:text-blue-300'
+        return 'bg-blue-100 text-blue-700 hover:bg-blue-200'
       case 'COMPLETED':
-        return 'bg-green-500/20 hover:bg-green-500/30 text-green-700 dark:text-green-300'
+        return 'bg-purple-100 text-purple-700 hover:bg-purple-200'
       case 'CANCELLED':
-        return 'bg-red-500/20 hover:bg-red-500/30 text-red-700 dark:text-red-300'
+        return 'bg-red-100 text-red-700 hover:bg-red-200'
       default:
-        return 'bg-primary/10 hover:bg-primary/20 text-primary'
+        return 'bg-gray-100 text-gray-700 hover:bg-gray-200'
     }
   }
 
@@ -111,9 +112,13 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
         console.warn('Cannot navigate to class detail: classId is missing', event)
       }
     } else if (status === 'COMPLETED') {
-      // Redirect to resources page
-      console.log('Navigating to resources')
-      navigate(ROUTES.CUSTOMER.RESOURCES)
+      if (event.recording?.id) {
+        // Redirect to specific recording
+        navigate(`/resources/lecture/${event.recording.id}`)
+      } else {
+        // Redirect to resources page fallback
+        navigate(ROUTES.CUSTOMER.RESOURCES)
+      }
     }
   }
 
@@ -134,85 +139,106 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
   const dayHeaders = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
 
   return (
-    <div className="w-full max-w-4xl">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={handlePrevMonth} aria-label="Previous month" className="h-8 w-8">
+    <div className="w-full bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden h-full flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between p-4 border-b border-slate-100">
+        <div className="flex items-center gap-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handlePrevMonth}
+            className="h-8 w-8 text-slate-500 hover:text-slate-900"
+          >
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <div className="font-semibold text-sm min-w-[140px] text-center">
+          <h2 className="font-bold text-slate-900">
             {month.toLocaleString(undefined, { month: "long", year: "numeric" })}
-          </div>
-          <Button variant="ghost" size="icon" onClick={handleNextMonth} aria-label="Next month" className="h-8 w-8">
+          </h2>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleNextMonth}
+            className="h-8 w-8 text-slate-500 hover:text-slate-900"
+          >
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
-        <div className="text-xs text-muted-foreground flex items-center gap-1.5">
+
+        <div className="flex items-center gap-2 text-xs font-medium text-slate-500 bg-slate-50 px-3 py-1 rounded-full">
           <CalendarIcon className="h-3.5 w-3.5" />
-          <span>
-            {allEvents.length} event{allEvents.length !== 1 ? "s" : ""}
-          </span>
+          <span>{allEvents.length} events</span>
         </div>
       </div>
 
-      <div className="border border-border rounded-lg overflow-hidden bg-card">
-        <div className="grid grid-cols-7 border-b border-border bg-muted/50">
+      {/* Calendar Grid */}
+      <div className="flex-1 flex flex-col min-h-[400px]">
+        {/* Day Headers */}
+        <div className="grid grid-cols-7 border-b border-slate-100">
           {dayHeaders.map((day) => (
-            <div key={day} className="text-center text-[10px] font-semibold text-muted-foreground py-2 uppercase tracking-wide">
+            <div key={day} className="text-center py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
               {day}
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-7">
+        {/* Days */}
+        <div className="grid grid-cols-7 grid-rows-5 flex-1">
           {calendarDays.map((day, idx) => {
             if (!day) {
-              return <div key={`empty-${idx}`} className="border-r border-b border-border min-h-[70px] bg-muted/20" />
+              return <div key={`empty-${idx}`} className="border-r border-b border-slate-50 bg-slate-50/30" />
             }
 
             const dateKey = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`
             const dayEvents = grouped[dateKey] || []
-            const isToday = day.getDate() === today.getDate() && day.getMonth() === today.getMonth() && day.getFullYear() === today.getFullYear()
+            const isToday = day.getDate() === today.getDate() &&
+              day.getMonth() === today.getMonth() &&
+              day.getFullYear() === today.getFullYear()
 
             return (
               <div
                 key={dateKey}
                 className={cn(
-                  "border-r border-b border-border min-h-[70px] p-1.5 relative bg-card hover:bg-accent/5 transition-colors",
+                  "border-r border-b border-slate-100 p-2 bg-white relative  transition-colors hover:bg-slate-50/50 min-h-[35px]",
                   idx % 7 === 6 && "border-r-0",
+                  // Add bottom border removal for last row if needed, typically handled by container overflow hidden
                 )}
               >
-                <div className="flex justify-start mb-1">
-                  <div
+                <div className="flex justify-between items-start mb-1">
+                  <span
                     className={cn(
-                      "text-xs font-medium flex justify-center items-center w-6 h-6 rounded-full",
-                      isToday && "bg-primary text-primary-foreground font-bold",
-                      !isToday && "text-foreground",
+                      "text-xs font-medium flex justify-center items-center w-6 h-6 rounded-full mb-1",
+                      isToday
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-500"
                     )}
                   >
                     {day.getDate()}
-                  </div>
+                  </span>
                 </div>
 
-                <div className="space-y-0.5">
+                <div className="space-y-1">
                   {dayEvents.slice(0, 3).map((event, eventIdx) => {
-                    const statusClass = getStatusClass(event.status)
                     return (
                       <div
                         key={eventIdx}
                         className={cn(
-                          'text-[10px] leading-tight px-1.5 py-0.5 rounded truncate cursor-pointer transition-colors',
-                          statusClass,
+                          'text-[10px] px-1.5 py-0.5 rounded-sm truncate cursor-pointer transition-all font-medium',
+                          getStatusClass(event.status)
                         )}
-                        title={`${event.topic}${event.status ? ` - ${event.status}` : ''} - ${new Date(event.startDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
-                        onClick={() => handleEventClick(event)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEventClick(event);
+                        }}
+                        title={event.topic}
                       >
                         {event.topic}
                       </div>
                     )
                   })}
                   {dayEvents.length > 3 && (
-                    <div className="text-[9px] text-muted-foreground px-1.5 font-medium">+{dayEvents.length - 3} more</div>
+                    <div className="text-[9px] text-slate-400 pl-1 font-medium">
+                      +{dayEvents.length - 3} more
+                    </div>
                   )}
                 </div>
               </div>

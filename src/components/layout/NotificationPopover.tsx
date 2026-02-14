@@ -1,12 +1,17 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Bell, CheckCheck, ChevronRight } from 'lucide-react';
+import {
+    Bell,
+    CheckCheck,
+    ExternalLink,
+    Settings
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
     Popover,
     PopoverContent,
@@ -28,27 +33,54 @@ interface NotificationPopoverProps {
     children: React.ReactNode;
 }
 
+type FilterType = 'all' | 'unread' | 'CLASS_REMINDER' | 'TALK_SESSION_ACTIVATED' | 'CASHBACK_RECEIVED' | 'COURSE_ENROLLED' | 'PAYMENT_SUCCESS';
+
 export const NotificationPopover = ({ children }: NotificationPopoverProps) => {
     const [open, setOpen] = useState(false);
+    const [filter, setFilter] = useState<FilterType>('unread'); // Default to Inbox/Unread
     const queryClient = useQueryClient();
     const { unreadCount, setUnreadCount } = useNotificationStore();
     const { handleNotificationClick } = useNotificationNavigation();
 
-    // Fetch recent notifications (limit to 8)
+    // Reset filter when closed? No, usually persistent or reset to default. 
+    // Let's reset to unread when opened for fresh view
+    useEffect(() => {
+        if (open) {
+            setFilter('unread');
+        }
+    }, [open]);
+
+    // Fetch recent notifications with filter
     const { data: notificationsData, isLoading } = useQuery({
-        queryKey: ['notifications-recent'],
+        queryKey: ['notifications-recent', filter],
         queryFn: async () => {
-            const response = await notificationsService.getNotifications({
+            const params: {
+                page: number;
+                pageSize: number;
+                type?: string;
+                read?: boolean;
+            } = {
                 page: 1,
-                pageSize: 8,
-            });
-            // Update unread count from API response
+                pageSize: 10,
+            };
+
+            // Add filters
+            if (filter !== 'all' && filter !== 'unread') {
+                params.type = filter;
+            }
+            if (filter === 'unread') {
+                params.read = false;
+            }
+
+            const response = await notificationsService.getNotifications(params);
+
+            // Update unread count from API response if available
             if (response.unreadCount !== undefined) {
                 setUnreadCount(response.unreadCount);
             }
             return response;
         },
-        enabled: open, // Only fetch when popover is open
+        enabled: open,
     });
 
     const notifications = notificationsData?.notifications || [];
@@ -91,29 +123,64 @@ export const NotificationPopover = ({ children }: NotificationPopoverProps) => {
             <PopoverTrigger asChild>
                 {children}
             </PopoverTrigger>
-            <PopoverContent className="w-[380px] p-0" align="end" sideOffset={8}>
+            <PopoverContent className="w-[380px] p-0 overflow-hidden" align="end" sideOffset={8}>
                 {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b">
-                    <div className="flex items-center gap-2">
-                        <h3 className="font-semibold text-base">Notifications</h3>
-                        {unreadCount > 0 && (
-                            <Badge variant="default" className="h-5 px-2">
-                                {unreadCount}
-                            </Badge>
-                        )}
-                    </div>
-                    {unreadCount > 0 && (
+                <div className="flex items-center justify-between px-4 py-3 border-b bg-background/95 backdrop-blur-xs sticky top-0 z-10">
+                    <h3 className="font-semibold text-sm">Notifications</h3>
+                    <div className="flex items-center gap-1">
                         <Button
                             variant="ghost"
-                            size="sm"
-                            className="h-8 text-xs"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
                             onClick={() => markAllAsReadMutation.mutate()}
-                            disabled={markAllAsReadMutation.isPending}
+                            disabled={markAllAsReadMutation.isPending || unreadCount === 0}
+                            title="Mark all as read"
                         >
-                            <CheckCheck className="mr-1 h-3.5 w-3.5" />
-                            Mark all read
+                            <CheckCheck className="h-4 w-4" />
                         </Button>
-                    )}
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                            asChild
+                        >
+                            <Link to={ROUTES.CUSTOMER.NOTIFICATIONS} onClick={() => setOpen(false)}>
+                                <ExternalLink className="h-4 w-4" />
+                            </Link>
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                        >
+                            <Settings className="h-4 w-4" />
+                        </Button>
+                    </div>
+                </div>
+
+                {/* Tabs */}
+                <div className="px-4 pt-2 border-b bg-muted/30">
+                    <Tabs value={filter} onValueChange={(v) => setFilter(v as FilterType)} className="w-full">
+                        <TabsList className="h-8 bg-transparent p-0 gap-4 justify-start w-full">
+                            <TabsTrigger
+                                value="unread"
+                                className="h-8 px-0 pb-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-xs font-medium text-muted-foreground data-[state=active]:text-foreground"
+                            >
+                                Unread
+                                {unreadCount > 0 && (
+                                    <Badge variant="secondary" className="ml-1.5 h-4 px-1 text-[9px] min-w-5 bg-primary/10 text-primary hover:bg-primary/20">
+                                        {unreadCount}
+                                    </Badge>
+                                )}
+                            </TabsTrigger>
+                            <TabsTrigger
+                                value="all"
+                                className="h-8 px-0 pb-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-xs font-medium text-muted-foreground data-[state=active]:text-foreground"
+                            >
+                                All
+                            </TabsTrigger>
+                        </TabsList>
+                    </Tabs>
                 </div>
 
                 {/* Notifications List */}
@@ -123,18 +190,18 @@ export const NotificationPopover = ({ children }: NotificationPopoverProps) => {
                             Loading notifications...
                         </div>
                     ) : notifications.length > 0 ? (
-                        <div className="divide-y">
+                        <div className="divide-y relative">
                             <AnimatePresence mode="popLayout">
-                                {notifications.map((notification, index) => (
+                                {notifications.map((notification) => (
                                     <motion.div
                                         key={notification.Id}
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, x: -20 }}
-                                        transition={{ delay: index * 0.03 }}
+                                        initial={{ opacity: 0, scale: 0.98 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, height: 0 }}
+                                        transition={{ duration: 0.2 }}
                                         className={cn(
-                                            "p-3 hover:bg-accent/50 cursor-pointer transition-colors",
-                                            !notification.Read && "bg-primary/5"
+                                            "p-4 hover:bg-muted/50 cursor-pointer transition-colors relative group",
+                                            !notification.Read && "bg-primary/5 hover:bg-primary/10"
                                         )}
                                         onClick={() => handleNotificationItemClick(notification)}
                                     >
@@ -142,7 +209,7 @@ export const NotificationPopover = ({ children }: NotificationPopoverProps) => {
                                             {/* Icon */}
                                             <div
                                                 className={cn(
-                                                    "p-2 rounded-lg shrink-0 h-fit",
+                                                    "p-2 rounded-full shrink-0 h-fit mt-0.5",
                                                     getNotificationColor(notification.Type)
                                                 )}
                                             >
@@ -152,24 +219,28 @@ export const NotificationPopover = ({ children }: NotificationPopoverProps) => {
                                             {/* Content */}
                                             <div className="flex-1 min-w-0 space-y-1">
                                                 <div className="flex items-start justify-between gap-2">
-                                                    <h4
+                                                    <p
                                                         className={cn(
-                                                            "font-medium text-sm line-clamp-1",
-                                                            !notification.Read && "text-foreground"
+                                                            "text-sm font-medium leading-none",
+                                                            !notification.Read ? "text-foreground" : "text-muted-foreground"
                                                         )}
                                                     >
                                                         {notification.Title}
-                                                    </h4>
-                                                    {!notification.Read && (
-                                                        <div className="h-2 w-2 rounded-full bg-primary shrink-0 mt-1.5" />
-                                                    )}
+                                                    </p>
+                                                    <span className="text-[10px] text-muted-foreground shrink-0 tabular-nums">
+                                                        {getRelativeTime(notification.CreatedAt)}
+                                                    </span>
                                                 </div>
-                                                <p className="text-xs text-muted-foreground line-clamp-2">
+                                                <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                                                     {notification.Message}
                                                 </p>
-                                                <span className="text-xs text-muted-foreground">
-                                                    {getRelativeTime(notification.CreatedAt)}
-                                                </span>
+                                            </div>
+
+                                            {/* Unread Indicator / Mark Read Action */}
+                                            <div className="shrink-0 flex flex-col items-end justify-between">
+                                                {!notification.Read ? (
+                                                    <div className="h-2 w-2 rounded-full bg-primary mb-2 mt-1.5" />
+                                                ) : null}
                                             </div>
                                         </div>
                                     </motion.div>
@@ -177,36 +248,23 @@ export const NotificationPopover = ({ children }: NotificationPopoverProps) => {
                             </AnimatePresence>
                         </div>
                     ) : (
-                        <div className="p-8 text-center">
-                            <Bell className="h-12 w-12 mx-auto mb-3 text-muted-foreground/50" />
-                            <p className="text-sm font-medium text-muted-foreground">
-                                No notifications
+                        <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
+                            <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mb-3">
+                                <Bell className="h-6 w-6 text-muted-foreground" />
+                            </div>
+                            <p className="text-sm font-medium text-foreground">
+                                {filter === 'unread' ? "All caught up!" : "No notifications"}
                             </p>
-                            <p className="text-xs text-muted-foreground mt-1">
-                                You're all caught up!
+                            <p className="text-xs text-muted-foreground mt-1 max-w-[200px]">
+                                {filter === 'unread'
+                                    ? "Check the 'All' tab to view earlier notifications."
+                                    : "You haven't received any notifications yet."}
                             </p>
                         </div>
                     )}
                 </ScrollArea>
 
                 {/* Footer */}
-                {notifications.length > 0 && (
-                    <>
-                        <Separator />
-                        <div className="p-2">
-                            <Button
-                                variant="ghost"
-                                className="w-full justify-between h-9 text-sm"
-                                asChild
-                            >
-                                <Link to={ROUTES.CUSTOMER.NOTIFICATIONS} onClick={() => setOpen(false)}>
-                                    View all notifications
-                                    <ChevronRight className="h-4 w-4" />
-                                </Link>
-                            </Button>
-                        </div>
-                    </>
-                )}
             </PopoverContent>
         </Popover>
     );

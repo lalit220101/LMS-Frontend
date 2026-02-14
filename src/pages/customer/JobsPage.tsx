@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
-import { Briefcase, MapPin, Clock, ExternalLink } from 'lucide-react';
+import { Briefcase, MapPin, Clock, ExternalLink, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -39,7 +39,7 @@ const JobsPage = () => {
   const { data: jobs, isLoading } = useQuery({
     queryKey: jobsQueryKey,
     queryFn: async () => {
-  const params: Record<string, unknown> = { page: 1, pageSize: 20 };
+      const params: Record<string, unknown> = { page: 1, pageSize: 20 };
       if (selectedType) params.JobType = selectedType;
       if (selectedLocation) params.Location = selectedLocation;
       if (selectedCategory) params.Category = selectedCategory;
@@ -65,7 +65,7 @@ const JobsPage = () => {
 
   return (
     <div className="space-y-6 mt-20">
-      <PageHeader 
+      <PageHeader
         title="Job Opportunities"
         description="Explore career opportunities"
       />
@@ -80,7 +80,8 @@ const JobsPage = () => {
                 className="h-9 px-3 text-sm"
                 disabled={!filterOptions?.jobTypes || filterOptions.jobTypes.length === 0}
               >
-                {selectedType ?? 'All'}
+                <Briefcase className="mr-2 h-4 w-4" />
+                {selectedType ?? 'Job Type'}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="bottom" align="start" className="min-w-48">
@@ -102,7 +103,8 @@ const JobsPage = () => {
                 className="h-9 px-3 text-sm"
                 disabled={!filterOptions?.locations || filterOptions.locations.length === 0}
               >
-                {selectedLocation ?? 'All'}
+                <MapPin className="mr-2 h-4 w-4" />
+                {selectedLocation ?? 'Location'}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="bottom" align="start" className="min-w-48">
@@ -124,7 +126,8 @@ const JobsPage = () => {
                 className="h-9 px-3 text-sm"
                 disabled={!filterOptions?.categories || filterOptions.categories.length === 0}
               >
-                {selectedCategory ?? 'All'}
+                <Filter className="mr-2 h-4 w-4" />
+                {selectedCategory ?? 'Category'}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="bottom" align="start" className="min-w-48">
@@ -153,7 +156,7 @@ const JobsPage = () => {
       </div>
 
       {jobs && jobs.length > 0 ? (
-        <motion.div 
+        <motion.div
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -186,7 +189,7 @@ const JobsPage = () => {
                       <p className="text-muted-foreground mb-3 truncate">{job.company}</p>
                     </div>
                   </div>
-                  
+
                   <div className="space-y-3">
                     <div className="flex items-center gap-1 text-sm text-muted-foreground">
                       <MapPin className="h-4 w-4" />
@@ -203,8 +206,8 @@ const JobsPage = () => {
                   </div>
 
                   <div className="mt-4 pt-4 border-t">
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       className="w-full"
                       onClick={(e) => {
                         e.stopPropagation();

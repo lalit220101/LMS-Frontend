@@ -14,7 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PageHeader, EmptyState } from '@/components/common';
+import { PageHeader, EmptyState, useFeatureToast } from '@/components/common';
 import { PaginationControls } from '@/components/ui/pagination';
 import { resourcesService } from '@/api';
 import type { Resource } from '@/api';
@@ -30,6 +30,7 @@ const ResourcesPage = () => {
   const navigate = useNavigate();
   const { selectedBatchId, batches, loadBatches } = useBatchStore();
   const [activeTab, setActiveTab] = useState<'recordings' | 'notes'>('recordings');
+  const { showToast } = useFeatureToast();
 
   // Pagination and sorting state for recordings
   const [recordingsPage, setRecordingsPage] = useState(1);
@@ -50,6 +51,22 @@ const ResourcesPage = () => {
       loadBatches();
     }
   }, [batches.length, loadBatches]);
+
+  // Show feature toast on page load
+  useEffect(() => {
+    if (selectedBatchId) {
+      const timer = setTimeout(() => {
+        showToast({
+          title: 'Access Resources from Classes',
+          description: 'You can now open class recordings, notes, and files directly from the Classes page.',
+          ctaText: 'Check it out',
+          ctaRoute: ROUTES.CUSTOMER.CLASSES,
+        });
+      }, 1000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [selectedBatchId, showToast]);
 
   const { data: recordingsData, isLoading: recordingsLoading } = useQuery({
     queryKey: ['recordings', selectedBatchId, recordingsPage, recordingsSortBy, recordingsSortOrder],

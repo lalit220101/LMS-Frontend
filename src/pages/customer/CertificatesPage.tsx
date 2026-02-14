@@ -74,7 +74,7 @@ const CertificatesPage = () => {
         </div>
       ) : certificates && certificates.length > 0 ? (
         <motion.div
-          className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+          className="flex flex-wrap gap-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
         >
@@ -85,18 +85,23 @@ const CertificatesPage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
             >
-              <Card className="overflow-hidden hover:shadow-lg transition-all group">
-                <div className="aspect-video relative overflow-hidden bg-muted flex items-center justify-center border-b">
+              <Card className="overflow-hidden hover:shadow-lg transition-all group max-w-[300px]">
+                <div className=" relative overflow-hidden bg-slate-100 flex items-center justify-center border-b">
                   <img
                     src={certificate.previewUrl}
                     alt={certificate.courseName}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="object-contain transition-transform duration-300 group-hover:scale-105"
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';
-                      (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+                      // Find the next sibling that is the placeholder div
+                      const placeholder = (e.target as HTMLImageElement).parentElement?.querySelector('.placeholder-icon');
+                      if (placeholder) {
+                        placeholder.classList.remove('hidden');
+                        placeholder.classList.add('flex');
+                      }
                     }}
                   />
-                  <div className="flex items-center justify-center w-full h-full bg-linear-to-br from-primary/20 to-primary/5">
+                  <div className="placeholder-icon hidden absolute inset-0 items-center justify-center bg-linear-to-br from-primary/20 to-primary/5">
                     <Award className="h-12 w-12 text-primary/40" />
                   </div>
                 </div>
