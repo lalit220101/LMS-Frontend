@@ -3,8 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Bell, Check, CheckCheck, Filter, Calendar, CreditCard,
-  GraduationCap, Megaphone, Clock, ChevronRight, ChevronLeft,
-  Video, Gift, Sparkles
+  GraduationCap, ChevronRight, ChevronLeft, Gift
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -16,14 +15,18 @@ import { notificationsService } from '@/api';
 import { useNotificationStore } from '@/store';
 import type { Notification } from '@/types';
 import { cn } from '@/lib/utils';
-import { useNavigate } from 'react-router-dom';
-import { ROUTES } from '@/routes';
+import {
+  getNotificationIcon,
+  getNotificationColor,
+  getRelativeTime,
+  useNotificationNavigation,
+} from '@/hooks/useNotifications';
 
 type FilterType = 'all' | 'unread' | 'CLASS_REMINDER' | 'TALK_SESSION_ACTIVATED' | 'CASHBACK_RECEIVED' | 'COURSE_ENROLLED' | 'PAYMENT_SUCCESS';
 
 const NotificationsPage = () => {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { handleNotificationClick } = useNotificationNavigation();
   const { unreadCount, setUnreadCount } = useNotificationStore();
   const [filter, setFilter] = useState<FilterType>('all');
   const [page, setPage] = useState(1);
@@ -85,122 +88,19 @@ const NotificationsPage = () => {
     },
   });
 
-  // Normalize notification type to match backend format
-  const normalizeType = (type: string): string => {
-    return type.toUpperCase().replace(/ /g, '_');
-  };
-
   // Reset page to 1 when filter changes
   useEffect(() => {
     setPage(1);
   }, [filter]);
 
-  // Get notification icon based on type
-  const getNotificationIcon = (type: string) => {
-    const iconClass = "h-5 w-5";
-    const normalizedType = normalizeType(type);
-
-    switch (normalizedType) {
-      case 'CLASS_REMINDER':
-      case 'CLASS_STARTING_SOON':
-      case 'CLASS_CANCELLED':
-      case 'CLASS_RESCHEDULED':
-        return <Calendar className={iconClass} />;
-      case 'TALK_SESSION_ACTIVATED':
-        return <Video className={iconClass} />;
-      case 'CASHBACK_RECEIVED':
-        return <Gift className={iconClass} />;
-      case 'COURSE_ENROLLED':
-      case 'ENROLLMENT_CONFIRMED':
-        return <GraduationCap className={iconClass} />;
-      case 'PAYMENT_SUCCESS':
-      case 'PAYMENT_FAILED':
-        return <CreditCard className={iconClass} />;
-      case 'ASSIGNMENT_DUE':
-        return <Clock className={iconClass} />;
-      case 'TEST':
-        return <Sparkles className={iconClass} />;
-      case 'ANNOUNCEMENT':
-      case 'SYSTEM_MAINTENANCE':
-        return <Megaphone className={iconClass} />;
-      default:
-        return <Bell className={iconClass} />;
-    }
-  };
-
-  // Get notification color based on type
-  const getNotificationColor = (type: string) => {
-    const normalizedType = normalizeType(type);
-
-    switch (normalizedType) {
-      case 'CLASS_REMINDER':
-      case 'CLASS_STARTING_SOON':
-        return 'bg-blue-500/10 text-blue-700 dark:text-blue-300';
-      case 'TALK_SESSION_ACTIVATED':
-        return 'bg-purple-500/10 text-purple-700 dark:text-purple-300';
-      case 'CASHBACK_RECEIVED':
-        return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
-      case 'COURSE_ENROLLED':
-      case 'ENROLLMENT_CONFIRMED':
-        return 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300';
-      case 'CLASS_CANCELLED':
-        return 'bg-red-500/10 text-red-700 dark:text-red-300';
-      case 'CLASS_RESCHEDULED':
-        return 'bg-orange-500/10 text-orange-700 dark:text-orange-300';
-      case 'ASSIGNMENT_DUE':
-        return 'bg-orange-500/10 text-orange-700 dark:text-orange-300';
-      case 'PAYMENT_SUCCESS':
-        return 'bg-green-500/10 text-green-700 dark:text-green-300';
-      case 'PAYMENT_FAILED':
-        return 'bg-red-500/10 text-red-700 dark:text-red-300';
-      case 'TEST':
-        return 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-300';
-      case 'ANNOUNCEMENT':
-        return 'bg-gray-500/10 text-gray-700 dark:text-gray-300';
-      default:
-        return 'bg-primary/10 text-primary';
-    }
-  };
-
-  // Handle notification click
-  const handleNotificationClick = (notification: Notification) => {
+  // Handle notification click with mark as read
+  const handleNotificationItemClick = (notification: Notification) => {
     // Mark as read if unread
     if (!notification.Read) {
       markAsReadMutation.mutate(notification.Id);
     }
-
-    const normalizedType = normalizeType(notification.Type);
-
-    // Navigate based on notification type and data
-    if (notification.Data?.classId) {
-      navigate(ROUTES.CUSTOMER.CLASS_DETAIL.replace(':classId', notification.Data.classId));
-    } else if (normalizedType.includes('PAYMENT') || normalizedType === 'CASHBACK_RECEIVED') {
-      navigate(ROUTES.CUSTOMER.WALLET);
-    } else if (normalizedType.includes('COURSE') || normalizedType.includes('ENROLLMENT')) {
-      navigate(ROUTES.CUSTOMER.DASHBOARD);
-    } else if (normalizedType === 'TALK_SESSION_ACTIVATED') {
-      navigate(ROUTES.CUSTOMER.CLASSES);
-    } else if (normalizedType.includes('ASSIGNMENT')) {
-      navigate(ROUTES.CUSTOMER.ASSIGNMENTS);
-    }
-  };
-
-  // Format relative time
-  const getRelativeTime = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-    if (diffInSeconds < 60) return 'Just now';
-    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
-    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
-    if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`;
-
-    return date.toLocaleDateString('en-IN', {
-      month: 'short',
-      day: 'numeric',
-      year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined,
-    });
+    // Navigate to relevant page
+    handleNotificationClick(notification);
   };
 
   if (isLoading) {
@@ -305,7 +205,7 @@ const NotificationsPage = () => {
                       "cursor-pointer transition-all hover:shadow-md p-0",
                       !notification.Read && "border-l-4 border-l-primary"
                     )}
-                    onClick={() => handleNotificationClick(notification)}
+                    onClick={() => handleNotificationItemClick(notification)}
                   >
                     <CardContent className="p-4">
                       <div className="flex flex-col  items-start gap-4">

@@ -118,8 +118,8 @@ const ProfilePage = () => {
   const displayData = profile || customer;
 
   return (
-    <div className="space-y-6">
-      <PageHeader 
+    <div className="space-y-6 mt-20">
+      <PageHeader
         title="My Profile"
         description="Manage your account settings"
       />
@@ -146,7 +146,7 @@ const ProfilePage = () => {
                       {displayData?.name?.charAt(0) || 'U'}
                     </AvatarFallback>
                   </Avatar>
-                  <label 
+                  <label
                     htmlFor="avatar-upload"
                     className="absolute bottom-0 right-0 p-1 bg-primary rounded-full cursor-pointer hover:bg-primary/90 transition-colors"
                   >

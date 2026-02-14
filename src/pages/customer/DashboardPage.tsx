@@ -121,7 +121,7 @@ const DashboardPage = () => {
   }, [universityEnrollments]);
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-6 sm:space-y-8 mt-20">
       <PageHeader
         title={`Welcome back, ${customer?.name || 'Student'}!`}
         description="Here's what's happening with your learning journey"
@@ -429,7 +429,7 @@ const DashboardPage = () => {
                     {/* Render upcoming (non-live) classes - show up to 2 */}
                     {upcomingItems && upcomingItems.length > 0 ? (
                       <div className="space-y-4">
-                        {(liveItems && liveItems.length > 0 ? upcomingItems.slice(0, 2) : upcomingItems.slice(0, 3)).map((item) => {
+                        {(liveItems && liveItems.length > 0 ? upcomingItems.slice(0, 0) : upcomingItems.slice(0, 1)).map((item) => {
                           const r = item as unknown as Record<string, unknown>;
                           const id = String(r['id'] ?? '');
                           const topic = String(r['title'] ?? r['topic'] ?? r['name'] ?? '');

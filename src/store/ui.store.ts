@@ -72,7 +72,7 @@ interface UIState {
 }
 
 const initialState = {
-  theme: 'system' as Theme,
+  theme: 'light' as Theme,
   sidebar: {
     isOpen: true,
     isCollapsed: false,

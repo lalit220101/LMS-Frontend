@@ -49,7 +49,7 @@ const DashboardLayout = () => {
 
 
           {/* Page Content */}
-          <main className="p-4 lg:p-6 pt-20 w-full bg-linear-to-br from-primary/10 dark:from-primary/25 via-background dark:to-primary/25  to-primary/10">
+          <main className="p-4 min-h-screen lg:p-6 pt-20 w-full bg-linear-to-br from-primary/10 dark:from-primary/25 via-background dark:to-primary/25  to-primary/10">
             <AnimatePresence mode="wait">
               <motion.div
                 initial={{ opacity: 0, y: 10 }}

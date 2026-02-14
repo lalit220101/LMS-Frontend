@@ -16,14 +16,23 @@ import { ROUTES } from '@/routes';
 const JobDetailPage = () => {
   const { jobId } = useParams<{ jobId: string }>();
 
+  // Debug: Log jobId from URL params
+  console.log('JobDetailPage - jobId from params:', jobId);
+
   const { data: job, isLoading } = useQuery({
     queryKey: ['job-details', jobId],
     queryFn: async () => {
+      console.log('JobDetailPage - Fetching job details for jobId:', jobId);
       const response = await jobsService.getJobDetails(jobId!);
+      console.log('JobDetailPage - Fetched job data:', response);
       return response;
     },
     enabled: !!jobId,
   });
+
+  // Debug: Log loading state and job data
+  console.log('JobDetailPage - isLoading:', isLoading);
+  console.log('JobDetailPage - job data:', job);
 
   if (isLoading) {
     return (
@@ -50,6 +59,9 @@ const JobDetailPage = () => {
       />
     );
   }
+
+  // Debug: Log final job object before rendering
+  console.log('JobDetailPage - Rendering with job:', job);
 
   return (
     <div className="space-y-6">
