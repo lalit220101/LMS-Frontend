@@ -8,12 +8,12 @@ import { CourseCard } from '@/components/cards/CourseCard';
 import { BatchCard } from '@/components/cards/BatchCard';
 import { coursesService } from '@/api';
 import { useAuthStore } from '@/store';
-import { useNavigate } from 'react-router-dom';
+// import { useNavigate } from 'react-router-dom';
 import type { Course, EnrichedEnrollment } from '@/types/course.types';
 
 
 export function CoursesPage() {
-    const navigate = useNavigate();
+    // const navigate = useNavigate();
     const { customer } = useAuthStore();
     const [activeTab, setActiveTab] = useState<'all' | 'my-courses'>('all');
 
@@ -39,15 +39,12 @@ export function CoursesPage() {
         enabled: activeTab === 'my-courses' && !!customer?.id,
     });
 
-    const handleEnroll = (courseId: string) => {
-        // Navigate to course detail or cart page
-        navigate(`/ courses / ${courseId} `);
-    };
 
-    const handleViewDetails = (courseId: string) => {
-        // Navigate to course detail page
-        navigate(`/ courses / ${courseId} `);
-    };
+
+    // const handleViewDetails = (courseId: string) => {
+    //     // Navigate to course detail page
+    //     navigate(`/ courses / ${courseId} `);
+    // };
 
     const renderCourseGrid = (
         courses: Course[] | undefined,
@@ -109,8 +106,7 @@ export function CoursesPage() {
                         key={course.Id}
                         course={course}
                         isEnrolled={isEnrolled}
-                        onEnroll={handleEnroll}
-                        onViewDetails={handleViewDetails}
+                    // onViewDetails={handleViewDetails}
                     />
                 ))}
             </div>

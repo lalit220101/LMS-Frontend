@@ -8,11 +8,9 @@ import { format } from 'date-fns';
 interface CourseCardProps {
     course: Course;
     isEnrolled?: boolean;
-    onEnroll?: (courseId: string) => void;
-    onViewDetails?: (courseId: string) => void;
 }
 
-export function CourseCard({ course, isEnrolled = false, onEnroll, onViewDetails }: CourseCardProps) {
+export function CourseCard({ course, isEnrolled = false }: CourseCardProps) {
     return (
         <Card className="overflow-hidden hover:shadow-lg pb-6 transition-shadow duration-300">
             {/* Course Image */}
@@ -104,7 +102,7 @@ export function CourseCard({ course, isEnrolled = false, onEnroll, onViewDetails
                     <Button
                         variant="default"
                         size="sm"
-                        onClick={() => onViewDetails ? onViewDetails(course.Id) : window.open('https://acceleratorx.org/', '_blank')}
+                        onClick={() => window.open('https://acceleratorx.org/', '_blank')}
                     >
                         View Details
                     </Button>
@@ -112,7 +110,7 @@ export function CourseCard({ course, isEnrolled = false, onEnroll, onViewDetails
                     <Button
                         variant="default"
                         size="sm"
-                        onClick={() => onEnroll ? onEnroll(course.Id) : window.open('https://acceleratorx.org/', '_blank')}
+                        onClick={() => window.open('https://acceleratorx.org/', '_blank')}
                     >
                         Enroll Now
                     </Button>
