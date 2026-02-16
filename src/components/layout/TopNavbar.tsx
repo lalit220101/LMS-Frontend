@@ -31,6 +31,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useUIStore, useAuthStore, useNotificationStore } from '@/store';
 import { BatchSelector } from '@/components/common';
 import { NotificationPopover } from '@/components/layout/NotificationPopover';
+import { FeedbackCenterSheet } from '@/components/customer/FeedbackCenterSheet';
 import { ROUTES } from '@/routes/paths';
 
 export const TopNavbar = () => {
@@ -152,6 +153,9 @@ export const TopNavbar = () => {
                 )}
               </Button>
             </NotificationPopover>
+
+            {/* Feedback Center */}
+            <FeedbackCenterSheet />
           </TooltipProvider>
 
           {/* User menu */}

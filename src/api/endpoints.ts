@@ -69,6 +69,20 @@ export const API_ENDPOINTS = {
     MENTOR: '/Organisation/MentorDoubts',
   },
 
+  // Feedbacks
+  FEEDBACKS: {
+    // GET /Customer/Feedbacks - List feedbacks
+    LIST: '/Customer/Feedbacks',
+    // GET /Customer/Feedbacks/:Id - Get feedback with replies
+    DETAILS: (id: string) => `/Customer/Feedbacks/${id}`,
+    // POST /Customer/Feedbacks - Create feedback
+    CREATE: '/Customer/Feedbacks',
+    // POST /Customer/Feedbacks/:FeedbackId/Replies - Add reply
+    REPLIES: (feedbackId: string) => `/Customer/Feedbacks/${feedbackId}/Replies`,
+    // PATCH /Customer/Feedbacks/:Id/Status - Update status
+    STATUS: (id: string) => `/Customer/Feedbacks/${id}/Status`,
+  },
+
   // Certificates
   CERTIFICATES: {
     // GET /Customer/Certificates/:CustId
