@@ -104,7 +104,7 @@ export function CourseCard({ course, isEnrolled = false, onEnroll, onViewDetails
                     <Button
                         variant="default"
                         size="sm"
-                        onClick={() => window.open('https://acceleratorx.org/', '_blank')}
+                        onClick={() => onViewDetails ? onViewDetails(course.Id) : window.open('https://acceleratorx.org/', '_blank')}
                     >
                         View Details
                     </Button>
@@ -112,7 +112,7 @@ export function CourseCard({ course, isEnrolled = false, onEnroll, onViewDetails
                     <Button
                         variant="default"
                         size="sm"
-                        onClick={() => window.open('https://acceleratorx.org/', '_blank')}
+                        onClick={() => onEnroll ? onEnroll(course.Id) : window.open('https://acceleratorx.org/', '_blank')}
                     >
                         Enroll Now
                     </Button>

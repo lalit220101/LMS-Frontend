@@ -1,8 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { feedbackService } from '@/api/services/feedback.service';
 import type {
-    Feedback,
-    FeedbackWithReplies,
     CreateFeedbackPayload,
 } from '@/types/feedback.types';
 import { toast } from 'sonner';

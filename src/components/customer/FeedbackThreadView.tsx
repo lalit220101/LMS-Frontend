@@ -30,7 +30,7 @@ const ReplyMessage = ({ reply }: { reply: FeedbackReply }) => {
     return (
         <div className={cn('flex gap-3', isStudent ? 'flex-row-reverse' : 'flex-row')}>
             <div className={cn(
-                'flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center',
+                'shrink-0 w-8 h-8 rounded-full flex items-center justify-center',
                 isStudent ? 'bg-primary/10 text-primary' : 'bg-muted'
             )}>
                 {isStudent ? <User className="h-4 w-4" /> : <Headset className="h-4 w-4" />}
