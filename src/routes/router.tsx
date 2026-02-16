@@ -47,6 +47,7 @@ const ResourceDetailPage = lazy(() => import('@/pages/customer/ResourceDetailPag
 const ResourceLecturePage = lazy(() => import('@/pages/customer/ResourceLecturePage'));
 const ExplorePage = lazy(() => import('@/pages/customer/ExplorePage'));
 const BuildrxPage = lazy(() => import('@/pages/customer/BuildrxPage'));
+const CoursesPage = lazy(() => import('@/pages/customer').then(m => ({ default: m.CoursesPage })));
 
 // Lazy load mentor pages
 const MentorDashboardPage = lazy(() => import('@/pages/mentor/DashboardPage'));
@@ -215,6 +216,11 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.CUSTOMER.BUILDRX,
         element: <SuspenseWrapper><BuildrxPage /></SuspenseWrapper>,
+      },
+      // Courses
+      {
+        path: ROUTES.CUSTOMER.COURSES,
+        element: <SuspenseWrapper><CoursesPage /></SuspenseWrapper>,
       },
     ],
   },

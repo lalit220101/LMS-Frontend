@@ -84,6 +84,9 @@ export const ROUTES = {
 
     // Buildrx
     BUILDRX: '/buildrx',
+
+    // Courses
+    COURSES: '/courses',
   },
 
   // Mentor routes

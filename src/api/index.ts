@@ -20,3 +20,5 @@ export { promotionsService } from './services/promotions.service';
 export { enrollmentsService } from './services/enrollments.service';
 export { resourcesService } from './services/resources.service';
 export type { Resource, ResourceFilters } from './services/resources.service';
+export { coursesService } from './services/coursesService';
+

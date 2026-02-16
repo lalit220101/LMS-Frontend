@@ -12,6 +12,7 @@ import {
   // ShoppingCart,
   FolderOpen,
   Rocket,
+  BookOpen,
 } from 'lucide-react';
 import {
   Sidebar as SidebarComponent,
@@ -41,6 +42,7 @@ interface NavItem {
 // Highlighted items
 const highlightNavItems: NavItem[] = [
   { title: 'Buildrx', href: ROUTES.CUSTOMER.BUILDRX, icon: Rocket, badge: 'NEW', isHighlight: true },
+  { title: 'Courses', href: ROUTES.CUSTOMER.COURSES, icon: BookOpen },
 ];
 
 const mainNavItems: NavItem[] = [
@@ -118,7 +120,7 @@ export function Sidebar() {
                 const Icon = item.icon;
                 return (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton asChild isActive={isActive} className="bg-primary/10 hover:bg-primary/20 border border-primary/20">
+                    <SidebarMenuButton asChild isActive={isActive} className="bg-primary/10 hover:bg-primary/20  ">
                       <Link to={item.href}>
                         <Icon className="text-primary" />
                         <span className="font-medium">{item.title}</span>
