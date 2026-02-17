@@ -343,8 +343,9 @@ const DashboardPage = () => {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
+          className='h-full'
         >
-          <Card className='py-6 border-none shadow-none bg-none'>
+          <Card className='py-6 border-none shadow-none bg-none h-full'>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-lg">Upcoming Classes</CardTitle>
               <Button variant="ghost" size="sm" asChild>
@@ -412,10 +413,10 @@ const DashboardPage = () => {
 
                   {/* Render upcoming (non-live) class using FeaturedClassCard - show max 1 */}
                   {upcomingItems && upcomingItems.length > 0 ? (
-                    <div className="">
+                    <div className="h-full">
                       {/* Only show upcoming if no LIVE class, consistent with previous logic */}
                       {(liveItems && liveItems.length > 0 ? [] : upcomingItems.slice(0, 1)).map((item) => (
-                        <div key={item.id} className="-mx-4 -mb-4 mt-2">
+                        <div key={item.id} className="-mx-4 -mb-4 mt-2 h-full">
                           <FeaturedClassCard
                             classData={item}
                             className="mb-0 shadow-none border-0"

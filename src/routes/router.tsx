@@ -48,6 +48,11 @@ const ResourceLecturePage = lazy(() => import('@/pages/customer/ResourceLectureP
 const ExplorePage = lazy(() => import('@/pages/customer/ExplorePage'));
 const BuildrxPage = lazy(() => import('@/pages/customer/BuildrxPage'));
 const CoursesPage = lazy(() => import('@/pages/customer').then(m => ({ default: m.CoursesPage })));
+const CommunityPage = lazy(() => import('@/pages/customer/CommunityPage'));
+const LeaderboardPage = lazy(() => import('@/pages/customer/LeaderboardPage'));
+const SchedulePage = lazy(() => import('@/pages/customer/SchedulePage'));
+const EventsPage = lazy(() => import('@/pages/customer/EventsPage'));
+const ReferralsPage = lazy(() => import('@/pages/customer/ReferralsPage'));
 
 // Lazy load mentor pages
 const MentorDashboardPage = lazy(() => import('@/pages/mentor/DashboardPage'));
@@ -221,6 +226,31 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.CUSTOMER.COURSES,
         element: <SuspenseWrapper><CoursesPage /></SuspenseWrapper>,
+      },
+      // Community
+      {
+        path: ROUTES.CUSTOMER.COMMUNITY,
+        element: <SuspenseWrapper><CommunityPage /></SuspenseWrapper>,
+      },
+      // Leaderboard
+      {
+        path: ROUTES.CUSTOMER.LEADERBOARD,
+        element: <SuspenseWrapper><LeaderboardPage /></SuspenseWrapper>,
+      },
+      // Schedule
+      {
+        path: ROUTES.CUSTOMER.SCHEDULE,
+        element: <SuspenseWrapper><SchedulePage /></SuspenseWrapper>,
+      },
+      // Events
+      {
+        path: ROUTES.CUSTOMER.EVENTS,
+        element: <SuspenseWrapper><EventsPage /></SuspenseWrapper>,
+      },
+      // Referrals
+      {
+        path: ROUTES.CUSTOMER.REFERRALS,
+        element: <SuspenseWrapper><ReferralsPage /></SuspenseWrapper>,
       },
     ],
   },

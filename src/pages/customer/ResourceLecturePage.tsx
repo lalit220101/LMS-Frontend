@@ -127,7 +127,7 @@ const ResourceLecturePage = () => {
 
   if (resourceLoading) {
     return (
-      <div className="container mx-auto p-6 max-w-5xl space-y-6 mt-20">
+      <div className="container mx-auto p-6 mt-10 max-w-5xl space-y-6">
         <Skeleton className="h-10 w-2/3 mx-auto" />
         <Skeleton className="aspect-video w-full rounded-xl" />
         <Skeleton className="h-24 w-full" />

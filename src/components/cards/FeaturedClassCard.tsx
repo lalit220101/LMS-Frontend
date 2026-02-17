@@ -77,7 +77,7 @@ export const FeaturedClassCard = ({ classData, className }: FeaturedClassCardPro
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className={cn('mb-8', className)}
+            className={cn('mb-8 h-full', className)}
         >
             <Card className="overflow-hidden border-0 shadow-2xl">
                 <div className={cn('bg-linear-to-r p-8 text-white', getGradient())}>
