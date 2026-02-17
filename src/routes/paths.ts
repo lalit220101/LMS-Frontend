@@ -58,6 +58,19 @@ export const ROUTES = {
     COMMUNITY: '/community',
     COMMUNITY_POST: '/community/:postId',
 
+    // Events
+    EVENTS: '/events',
+    EVENT_DETAIL: '/events/:eventId',
+
+    // Referrals
+    REFERRALS: '/referrals',
+
+    // Leaderboard
+    LEADERBOARD: '/leaderboard',
+
+    // Schedule
+    SCHEDULE: '/schedule',
+
     // Acce-Bud AI
     ACCE_BUD: '/acce-bud',
 

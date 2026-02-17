@@ -1,48 +1,40 @@
 // Workshop Types
-export type WorkshopStatus = 'upcoming' | 'ongoing' | 'completed' | 'cancelled';
+export type WorkshopStatus = 'UPCOMING' | 'ONGOING' | 'COMPLETED' | 'CANCELLED';
 
 export interface Workshop {
-  id: number;
-  title: string;
-  description: string;
-  thumbnailUrl?: string;
-  mentorId: number;
-  mentorName: string;
-  price: number;
-  isFree: boolean;
-  scheduledAt: string;
-  duration: string;
-  maxParticipants: number;
-  currentParticipants: number;
+  Id: string;
+  topic: string; // Backend: topic
+  desc: string; // Backend: desc
+  imageUrl?: string; // Backend: imageUrl
+  MentorId?: string; // Backend: MentorId
+  Mentor?: { // Joined from OrganisationMentor
+    Name: string;
+    ProfilePicture?: string;
+  };
+  amount: number; // Backend: type is BIGINT, map to number
   status: WorkshopStatus;
-  meetingUrl?: string;
-  recordingUrl?: string;
-  tools: WorkshopTool[];
-  testimonials?: WorkshopTestimonial[];
+  liveDate: string; // Backend: TIMESTAMP
+  Time: string; // Backend: Time
+  duration?: string; // Derived or extra
+  platform: string;
+  type: string;
+  course: string;
+  zoomLink?: string;
+  zoomCode?: string;
+  vimeoLink?: string;
+  workshop_type?: string;
   createdAt: string;
-  updatedAt: string;
+  updatedDate?: string;
 }
 
-export interface WorkshopTool {
-  id: number;
-  name: string;
-  iconUrl?: string;
-}
-
-export interface WorkshopTestimonial {
-  id: number;
-  customerName: string;
-  customerImage?: string;
-  rating: number;
-  review: string;
-  createdAt: string;
-}
-
-export interface WorkshopRegistration {
-  id: number;
-  workshopId: number;
-  customerId: number;
-  status: 'registered' | 'attended' | 'cancelled';
-  registeredAt: string;
-  attendedAt?: string;
+export interface WorkshopResponse {
+  workshops: Workshop[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    totalCount: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+  };
 }

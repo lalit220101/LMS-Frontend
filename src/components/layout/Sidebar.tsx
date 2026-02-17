@@ -13,6 +13,11 @@ import {
   FolderOpen,
   Rocket,
   BookOpen,
+  Calendar,
+  Trophy,
+  MessageSquare,
+  CalendarDays,
+  Share2,
 } from 'lucide-react';
 import {
   Sidebar as SidebarComponent,
@@ -50,15 +55,18 @@ const mainNavItems: NavItem[] = [
   // { title: 'Explore', href: ROUTES.CUSTOMER.EXPLORE, icon: Compass },
   { title: 'My Classes', href: ROUTES.CUSTOMER.CLASSES, icon: GraduationCap },
   { title: 'Assignments', href: ROUTES.CUSTOMER.ASSIGNMENTS, icon: FileText },
+  { title: 'Schedule', href: ROUTES.CUSTOMER.SCHEDULE, icon: Calendar },
   { title: 'Resources', href: ROUTES.CUSTOMER.RESOURCES, icon: FolderOpen },
   // { title: 'Doubts', href: ROUTES.CUSTOMER.DOUBTS, icon: HelpCircle },
+  { title: 'Leaderboard', href: ROUTES.CUSTOMER.LEADERBOARD, icon: Trophy },
   { title: 'Certificates', href: ROUTES.CUSTOMER.CERTIFICATES, icon: Award },
 ];
 
 const secondaryNavItems: NavItem[] = [
   { title: 'Jobs', href: ROUTES.CUSTOMER.JOBS, icon: Briefcase },
-  // { title: 'Portfolio', href: ROUTES.CUSTOMER.PORTFOLIO, icon: User },
-  // { title: 'Community', href: ROUTES.CUSTOMER.COMMUNITY, icon: MessageSquare },
+  { title: 'Community', href: ROUTES.CUSTOMER.COMMUNITY, icon: MessageSquare },
+  { title: 'Events', href: ROUTES.CUSTOMER.EVENTS, icon: CalendarDays },
+  { title: 'Referrals', href: ROUTES.CUSTOMER.REFERRALS, icon: Share2 },
 ];
 
 const accountNavItems: NavItem[] = [

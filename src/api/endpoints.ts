@@ -200,10 +200,10 @@ export const API_ENDPOINTS = {
   WORKSHOP: {
     LIST: '/Workshop',
     DETAILS: '/WorkshopDetails',
-    UPCOMING: '/WorkshopUpcoming',
+    UPCOMING: '/Workshop/Upcoming',
     REGISTER: '/WorkshopRegistration',
-    BY_MENTOR: '/WorkshopByMentor',
-    BY_STATUS: '/WorkshopByStatus',
+    BY_MENTOR: '/WorkshopMentor',
+    BY_STATUS: '/Workshop/Status',
     TESTIMONIALS: '/WorkshopTestimonials',
     TOOLS: '/WorkshopTools',
   },
