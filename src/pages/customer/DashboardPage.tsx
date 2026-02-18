@@ -10,7 +10,6 @@ import { StatCard, FeaturedClassCard } from '@/components/cards';
 import { PageHeader, EmptyState, ProgressBar } from '@/components/common';
 import { useAuthStore, useBatchStore } from '@/store';
 import { customerService, classesService } from '@/api';
-import CustomerCalendar from '@/components/customer/CustomerCalendar';
 import type { Class } from '@/types';
 import { ROUTES } from '@/routes';
 
@@ -174,7 +173,7 @@ const DashboardPage = () => {
                             <div className="flex items-center gap-3">
                               <div className="shrink-0">
                                 {university.logo ? (
-                                  <div className="h-10 w-10 rounded-lg bg-white p-1 shadow-xs border flex items-center justify-center">
+                                  <div className="h-10 w-10 rounded-lg bg-card p-1 shadow-xs border flex items-center justify-center">
                                     <img
                                       src={university.logo}
                                       alt={university.universityName}
@@ -182,7 +181,7 @@ const DashboardPage = () => {
                                     />
                                   </div>
                                 ) : (
-                                  <div className="h-10 w-10 flex items-center justify-center rounded-lg bg-white border shadow-xs text-primary">
+                                  <div className="h-10 w-10 flex items-center justify-center rounded-lg bg-card border shadow-xs text-primary">
                                     <GraduationCap className="h-5 w-5" />
                                   </div>
                                 )}
@@ -440,7 +439,7 @@ const DashboardPage = () => {
           </Card>
         </motion.div>
         {/* calender section */}
-        <motion.div
+        {/* <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
@@ -448,7 +447,7 @@ const DashboardPage = () => {
           <div className=''>
             <CustomerCalendar />
           </div>
-        </motion.div>
+        </motion.div> */}
       </div>
 
 

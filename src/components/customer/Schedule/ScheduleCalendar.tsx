@@ -125,11 +125,11 @@ export function ScheduleCalendar({ currentDate, onDateChange, currentView, onVie
         if (type === 'task') return 'bg-orange-100 text-orange-700 border-orange-200'
         const s = (status || '').toString().toUpperCase()
         switch (s) {
-            case 'JOIN': return 'bg-emerald-100 text-emerald-700 border-emerald-200'
-            case 'UPCOMING': return 'bg-blue-100 text-blue-700 border-blue-200'
-            case 'COMPLETED': return 'bg-purple-100 text-purple-700 border-purple-200'
-            case 'CANCELLED': return 'bg-red-100 text-red-700 border-red-200'
-            default: return 'bg-slate-100 text-slate-700 border-slate-200'
+            case 'JOIN': return 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800'
+            case 'UPCOMING': return 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800'
+            case 'COMPLETED': return 'bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:border-purple-800'
+            case 'CANCELLED': return 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800'
+            default: return 'bg-muted text-muted-foreground border-border'
         }
     }
 
@@ -138,10 +138,10 @@ export function ScheduleCalendar({ currentDate, onDateChange, currentView, onVie
         const dayHeaders = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
         return (
-            <div className="flex-1 flex flex-col overflow-auto bg-slate-50/30">
-                <div className="grid grid-cols-7 border-b border-slate-200 bg-white sticky top-0 z-10">
+            <div className="flex-1 flex flex-col overflow-auto bg-muted/30">
+                <div className="grid grid-cols-7 border-b border-border bg-card sticky top-0 z-10">
                     {dayHeaders.map((day) => (
-                        <div key={day} className="py-4 px-2 text-center text-sm font-semibold text-slate-500">
+                        <div key={day} className="py-4 px-2 text-center text-sm font-semibold text-muted-foreground">
                             <span className="hidden sm:inline">{day}</span>
                             <span className="sm:hidden">{day.slice(0, 3)}</span>
                         </div>
@@ -149,7 +149,7 @@ export function ScheduleCalendar({ currentDate, onDateChange, currentView, onVie
                 </div>
                 <div className="grid grid-cols-7 auto-rows-fr min-h-[600px] flex-1">
                     {calendarDays.map((day, idx) => {
-                        if (!day) return <div key={`empty-${idx}`} className="bg-slate-50/50 border-r border-b border-slate-200/60 p-2 min-h-[120px]" />
+                        if (!day) return <div key={`empty-${idx}`} className="bg-muted/50 border-r border-b border-border/60 p-2 min-h-[120px]" />
 
                         const isToday = day.getDate() === today.getDate() &&
                             day.getMonth() === today.getMonth() &&
@@ -162,17 +162,17 @@ export function ScheduleCalendar({ currentDate, onDateChange, currentView, onVie
                             <div key={dateKey}
                                 onClick={() => onDateChange(day)}
                                 className={cn(
-                                    "bg-white border-r border-b border-slate-200/60 p-2 min-h-[120px] transition-colors hover:bg-slate-50 flex flex-col group relative cursor-pointer",
-                                    isToday && "bg-blue-50/10"
+                                    "bg-card border-r border-b border-border/60 p-2 min-h-[120px] transition-colors hover:bg-muted flex flex-col group relative cursor-pointer",
+                                    isToday && "bg-primary/5"
                                 )}>
                                 <div className="flex justify-between items-start mb-2">
                                     <span className={cn(
                                         "h-8 w-8 flex items-center justify-center rounded-full text-sm font-medium transition-colors",
-                                        isToday ? "bg-primary text-primary-foreground shadow-md" : "text-slate-500 group-hover:text-slate-900 group-hover:bg-slate-100"
+                                        isToday ? "bg-primary text-primary-foreground shadow-md" : "text-muted-foreground group-hover:text-foreground group-hover:bg-muted"
                                     )}>
                                         {day.getDate()}
                                     </span>
-                                    {dayEvents.length > 0 && <span className="text-[10px] text-slate-400 font-medium px-1.5 py-0.5 rounded-full bg-slate-100">{dayEvents.length}</span>}
+                                    {dayEvents.length > 0 && <span className="text-[10px] text-muted-foreground font-medium px-1.5 py-0.5 rounded-full bg-muted">{dayEvents.length}</span>}
                                 </div>
                                 <div className="space-y-1.5 flex-1">
                                     {dayEvents.slice(0, 4).map((event, i) => (
@@ -223,10 +223,10 @@ export function ScheduleCalendar({ currentDate, onDateChange, currentView, onVie
         }
 
         return (
-            <div className="flex items-center justify-between p-6 border-b border-slate-100">
+            <div className="flex items-center justify-between p-6 border-b border-border">
                 <div>
-                    <h2 className="text-2xl font-bold text-slate-900">{title}</h2>
-                    <p className="text-slate-500 text-sm mt-1">
+                    <h2 className="text-2xl font-bold text-foreground">{title}</h2>
+                    <p className="text-muted-foreground text-sm mt-1">
                         {currentView === 'day' ? 'Daily Schedule' : 'Manage your schedules'}
                     </p>
                 </div>
@@ -243,14 +243,14 @@ export function ScheduleCalendar({ currentDate, onDateChange, currentView, onVie
                         </SelectContent>
                     </Select>
 
-                    <div className="flex items-center bg-slate-50 rounded-lg p-1 border border-slate-100">
-                        <Button variant="ghost" size="icon" onClick={handlePrev} className="h-8 w-8 text-slate-600 hover:text-slate-900 hover:bg-white shadow-sm">
+                    <div className="flex items-center bg-muted/50 rounded-lg p-1 border border-border">
+                        <Button variant="ghost" size="icon" onClick={handlePrev} className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-card shadow-sm">
                             <ChevronLeft className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => onDateChange(new Date())} className="font-medium text-xs px-3 h-8 text-slate-600 hover:text-slate-900 hover:bg-white shadow-sm mx-1">
+                        <Button variant="ghost" size="sm" onClick={() => onDateChange(new Date())} className="font-medium text-xs px-3 h-8 text-muted-foreground hover:text-foreground hover:bg-card shadow-sm mx-1">
                             Today
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={handleNext} className="h-8 w-8 text-slate-600 hover:text-slate-900 hover:bg-white shadow-sm">
+                        <Button variant="ghost" size="icon" onClick={handleNext} className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-card shadow-sm">
                             <ChevronRight className="h-4 w-4" />
                         </Button>
                     </div>
@@ -276,27 +276,27 @@ export function ScheduleCalendar({ currentDate, onDateChange, currentView, onVie
         }
 
         return (
-            <div className="flex-1 overflow-auto bg-slate-50/30 p-4">
+            <div className="flex-1 overflow-auto bg-muted/30 p-4">
                 <div className="space-y-4 max-w-4xl mx-auto">
                     {daysToShow.map(day => {
                         const dateKey = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`
                         const dayEvents = grouped[dateKey] || []
 
                         return (
-                            <div key={dateKey} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div key={dateKey} className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
                                 <div className={cn(
-                                    "px-4 py-2 border-b border-slate-100 flex items-center justify-between",
-                                    day.toDateString() === today.toDateString() ? "bg-blue-50/50" : "bg-slate-50/50"
+                                    "px-4 py-2 border-b border-border flex items-center justify-between",
+                                    day.toDateString() === today.toDateString() ? "bg-primary/5" : "bg-muted/50"
                                 )}>
-                                    <h3 className={cn("font-bold", day.toDateString() === today.toDateString() ? "text-primary" : "text-slate-700")}>
+                                    <h3 className={cn("font-bold", day.toDateString() === today.toDateString() ? "text-primary" : "text-foreground")}>
                                         {day.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
                                     </h3>
-                                    <span className="text-xs font-medium text-slate-500">{dayEvents.length} events</span>
+                                    <span className="text-xs font-medium text-muted-foreground">{dayEvents.length} events</span>
                                 </div>
 
-                                <div className="divide-y divide-slate-100">
+                                <div className="divide-y divide-border">
                                     {dayEvents.length === 0 ? (
-                                        <div className="p-8 text-center text-slate-400 text-sm">
+                                        <div className="p-8 text-center text-muted-foreground text-sm">
                                             No events scheduled
                                         </div>
                                     ) : (
@@ -304,14 +304,14 @@ export function ScheduleCalendar({ currentDate, onDateChange, currentView, onVie
                                             <div
                                                 key={i}
                                                 onClick={() => handleEventClick(event)}
-                                                className="p-4 hover:bg-slate-50 transition-colors flex items-start gap-4 cursor-pointer group"
+                                                className="p-4 hover:bg-muted transition-colors flex items-start gap-4 cursor-pointer group"
                                             >
                                                 <div className="flex flex-col items-center min-w-[60px] pt-1">
-                                                    <span className="text-sm font-bold text-slate-700">
+                                                    <span className="text-sm font-bold text-foreground">
                                                         {new Date(event.startDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                                     </span>
                                                     {event.endDateTime && (
-                                                        <span className="text-xs text-slate-400">
+                                                        <span className="text-xs text-muted-foreground">
                                                             {new Date(event.endDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                                         </span>
                                                     )}
@@ -325,7 +325,7 @@ export function ScheduleCalendar({ currentDate, onDateChange, currentView, onVie
                                                 )} />
 
                                                 <div className="flex-1">
-                                                    <h4 className="font-semibold text-slate-900 group-hover:text-primary transition-colors flex items-center gap-2">
+                                                    <h4 className="font-semibold text-foreground group-hover:text-primary transition-colors flex items-center gap-2">
                                                         {event.topic}
                                                         <span className={cn(
                                                             "text-[10px] px-1.5 py-0.5 rounded-full border",
@@ -334,9 +334,9 @@ export function ScheduleCalendar({ currentDate, onDateChange, currentView, onVie
                                                             {event.status || 'Scheduled'}
                                                         </span>
                                                     </h4>
-                                                    {event.description && <p className="text-sm text-slate-500 mt-1">{event.description}</p>}
+                                                    {event.description && <p className="text-sm text-muted-foreground mt-1">{event.description}</p>}
                                                     {event.type === 'class' && (
-                                                        <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
+                                                        <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
                                                             <span className="flex items-center gap-1"><Video className="h-3 w-3" /> Online Class</span>
                                                         </div>
                                                     )}
@@ -354,7 +354,7 @@ export function ScheduleCalendar({ currentDate, onDateChange, currentView, onVie
     }
 
     return (
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-full">
+        <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden flex flex-col h-full">
             {renderHeader()}
             {currentView === 'month' ? renderMonthView() : renderDayWeekView()}
         </div>

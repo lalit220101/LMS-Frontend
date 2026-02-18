@@ -79,15 +79,15 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
     const s = (status || '').toString().toUpperCase()
     switch (s) {
       case 'JOIN':
-        return 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
+        return 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:hover:bg-emerald-900/50'
       case 'UPCOMING':
-        return 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+        return 'bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50'
       case 'COMPLETED':
-        return 'bg-purple-100 text-purple-700 hover:bg-purple-200'
+        return 'bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:hover:bg-purple-900/50'
       case 'CANCELLED':
-        return 'bg-red-100 text-red-700 hover:bg-red-200'
+        return 'bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50'
       default:
-        return 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+        return 'bg-muted text-muted-foreground hover:bg-accent'
     }
   }
 
@@ -139,32 +139,32 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
   const dayHeaders = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
 
   return (
-    <div className="w-full bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden h-full flex flex-col">
+    <div className="w-full bg-card rounded-xl shadow-sm border border-border overflow-hidden h-full flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-slate-100">
+      <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-4">
           <Button
             variant="ghost"
             size="icon"
             onClick={handlePrevMonth}
-            className="h-8 w-8 text-slate-500 hover:text-slate-900"
+            className="h-8 w-8 text-muted-foreground hover:text-foreground"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <h2 className="font-bold text-slate-900">
+          <h2 className="font-bold text-foreground">
             {month.toLocaleString(undefined, { month: "long", year: "numeric" })}
           </h2>
           <Button
             variant="ghost"
             size="icon"
             onClick={handleNextMonth}
-            className="h-8 w-8 text-slate-500 hover:text-slate-900"
+            className="h-8 w-8 text-muted-foreground hover:text-foreground"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-medium text-slate-500 bg-slate-50 px-3 py-1 rounded-full">
+        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground bg-muted/50 px-3 py-1 rounded-full">
           <CalendarIcon className="h-3.5 w-3.5" />
           <span>{allEvents.length} events</span>
         </div>
@@ -173,9 +173,9 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
       {/* Calendar Grid */}
       <div className="flex-1 flex flex-col min-h-[400px]">
         {/* Day Headers */}
-        <div className="grid grid-cols-7 border-b border-slate-100">
+        <div className="grid grid-cols-7 border-b border-border">
           {dayHeaders.map((day) => (
-            <div key={day} className="text-center py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <div key={day} className="text-center py-3 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               {day}
             </div>
           ))}
@@ -185,7 +185,7 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
         <div className="grid grid-cols-7 grid-rows-5 flex-1">
           {calendarDays.map((day, idx) => {
             if (!day) {
-              return <div key={`empty-${idx}`} className="border-r border-b border-slate-50 bg-slate-50/30" />
+              return <div key={`empty-${idx}`} className="border-r border-b border-border bg-muted/30" />
             }
 
             const dateKey = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`
@@ -198,7 +198,7 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
               <div
                 key={dateKey}
                 className={cn(
-                  "border-r border-b border-slate-100 p-2 bg-white relative  transition-colors hover:bg-slate-50/50 min-h-[35px]",
+                  "border-r border-b border-border p-2 bg-card relative  transition-colors hover:bg-muted/50 min-h-[35px]",
                   idx % 7 === 6 && "border-r-0",
                   // Add bottom border removal for last row if needed, typically handled by container overflow hidden
                 )}
@@ -208,8 +208,8 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
                     className={cn(
                       "text-xs font-medium flex justify-center items-center w-6 h-6 rounded-full mb-1",
                       isToday
-                        ? "bg-slate-900 text-white"
-                        : "text-slate-500"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground"
                     )}
                   >
                     {day.getDate()}
@@ -236,7 +236,7 @@ const CustomerCalendar: React.FC<CustomerCalendarProps> = ({ initial, events, on
                     )
                   })}
                   {dayEvents.length > 3 && (
-                    <div className="text-[9px] text-slate-400 pl-1 font-medium">
+                    <div className="text-[9px] text-muted-foreground pl-1 font-medium">
                       +{dayEvents.length - 3} more
                     </div>
                   )}

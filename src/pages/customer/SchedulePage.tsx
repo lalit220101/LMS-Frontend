@@ -13,8 +13,8 @@ export default function SchedulePage() {
         <div className="container mx-auto p-6 max-w-[1600px] mt-10 h-screen overflow-hidden flex flex-col">
             <div className="flex items-center justify-between mb-6 shrink-0">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900">Schedule</h1>
-                    <p className="text-slate-500">Manage your classes, assignments, and personal tasks.</p>
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Schedule</h1>
+                    <p className="text-muted-foreground">Manage your classes, assignments, and personal tasks.</p>
                 </div>
             </div>
 
