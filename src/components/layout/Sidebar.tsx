@@ -7,7 +7,6 @@ import {
   Award,
   // Bell,
   Briefcase,
-  // Wallet,
   User,
   // ShoppingCart,
   FolderOpen,
@@ -18,6 +17,7 @@ import {
   MessageSquare,
   CalendarDays,
   Share2,
+  Wallet,
 } from 'lucide-react';
 import {
   Sidebar as SidebarComponent,
@@ -71,7 +71,7 @@ const secondaryNavItems: NavItem[] = [
 
 const accountNavItems: NavItem[] = [
   // { title: 'Cart', href: ROUTES.CUSTOMER.CART, icon: ShoppingCart },
-  // { title: 'Wallet', href: ROUTES.CUSTOMER.WALLET, icon: Wallet },
+  { title: 'Wallet', href: ROUTES.CUSTOMER.WALLET, icon: Wallet },
   // { title: 'Notifications', href: ROUTES.CUSTOMER.NOTIFICATIONS, icon: Bell },
   { title: 'Profile', href: ROUTES.CUSTOMER.PROFILE, icon: User },
   // { title: 'Settings', href: ROUTES.CUSTOMER.SETTINGS, icon: Settings },

@@ -23,7 +23,17 @@ export const walletService = {
   },
 
   // GET /Customer/WalletTransactions/:CustId?limit=10
-  async getTransactions(params?: { page?: number; limit?: number }): Promise<ApiResponse<WalletTransaction[]>> {
+  async getTransactions(params?: { page?: number; limit?: number }): Promise<ApiResponse<{
+    data: WalletTransaction[];
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+    }
+  }>> {
     const custId = getCustId();
     const response = await apiClient.get(API_ENDPOINTS.WALLET.TRANSACTIONS(custId), { params });
     return response.data;
@@ -47,6 +57,16 @@ export const walletService = {
   async getReferredList(): Promise<ApiResponse<Referral[]>> {
     const custId = getCustId();
     const response = await apiClient.get(API_ENDPOINTS.WALLET.REFERRED_LIST(custId));
+    return response.data;
+  },
+
+  // POST /Customer/Referrals/:CustId
+  // Generate a referral code for the user
+  async generateReferralCode(): Promise<ApiResponse<{ referralCode: string }>> {
+    const custId = getCustId();
+    // Using the same endpoint as get/patch but with POST method
+    // Note: API_ENDPOINTS.WALLET.REFERRALS(custId) returns /Customer/Referrals/:CustId
+    const response = await apiClient.post(API_ENDPOINTS.WALLET.REFERRALS(custId));
     return response.data;
   },
 };

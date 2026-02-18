@@ -12,17 +12,26 @@ const WalletPage = () => {
     queryKey: ['wallet'],
     queryFn: async () => {
       const response = await walletService.getWallet();
-      return response.payload;
+      // Handle potential unwrapped response
+      return (response.payload || response) as any;
     },
   });
 
-  const { data: transactions, isLoading: transactionsLoading } = useQuery({
+  const { data: transactionsData, isLoading: transactionsLoading } = useQuery({
     queryKey: ['wallet-transactions'],
     queryFn: async () => {
       const response = await walletService.getTransactions();
-      return response.payload || [];
+      // Handle paginated response structure: payload.data contains the array
+      // Also handle potential unwrapped response
+      const payload = (response.payload || response) as any;
+      return {
+        transactions: Array.isArray(payload) ? payload : (payload?.data || []),
+        pagination: payload?.pagination
+      };
     },
   });
+
+  const transactions = transactionsData?.transactions || [];
 
   if (isLoading) {
     return (
@@ -35,8 +44,8 @@ const WalletPage = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader 
+    <div className="space-y-6 max-w-5xl py-20 mx-auto">
+      <PageHeader
         title="Wallet"
         description="Manage your wallet and transactions"
       >
@@ -51,19 +60,19 @@ const WalletPage = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <Card className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
+        <Card className="bg-linear-to-br from-primary to-primary/80 text-primary-foreground">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm opacity-80">Available Balance</p>
-                <p className="text-3xl font-bold">₹{wallet?.balance || 0}</p>
+                <p className="text-3xl font-bold">{wallet?.Balance || wallet?.balance || 0} Coins</p>
               </div>
               <Wallet className="h-12 w-12 opacity-80" />
             </div>
             <div className="flex gap-4 mt-4">
               <div>
                 <p className="text-xs opacity-60">Coins</p>
-                <p className="font-semibold">{wallet?.coins || 0}</p>
+                <p className="font-semibold">{wallet?.Coins || wallet?.coins || 0}</p>
               </div>
             </div>
           </CardContent>
@@ -71,7 +80,7 @@ const WalletPage = () => {
       </motion.div>
 
       {/* Transactions */}
-      <Card>
+      <Card className='p-4'>
         <CardHeader>
           <CardTitle>Recent Transactions</CardTitle>
         </CardHeader>
@@ -84,34 +93,42 @@ const WalletPage = () => {
             </div>
           ) : transactions && transactions.length > 0 ? (
             <div className="space-y-4">
-              {transactions.map((tx: { id: number; type: string; amount: number; description: string; createdAt: string }, index: number) => (
-                <motion.div
-                  key={tx.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className="flex items-center justify-between p-3 rounded-lg hover:bg-muted transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`p-2 rounded-full ${tx.type === 'credit' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
-                      {tx.type === 'credit' ? (
-                        <ArrowDownLeft className="h-4 w-4" />
-                      ) : (
-                        <ArrowUpRight className="h-4 w-4" />
-                      )}
+              {transactions.map((tx: any, index: number) => {
+                const isCredit = (tx.Type || tx.type || '').toUpperCase() === 'CREDIT';
+                const amount = tx.Coins || tx.Amount || tx.amount || 0;
+                const date = tx.CreatedDate || tx.createdAt;
+                const description = tx.Description || tx.description;
+                const id = tx.Id || tx.id;
+
+                return (
+                  <motion.div
+                    key={id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                    className="flex items-center justify-between p-3 rounded-lg hover:bg-muted transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`p-2 rounded-full ${isCredit ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
+                        {isCredit ? (
+                          <ArrowDownLeft className="h-4 w-4" />
+                        ) : (
+                          <ArrowUpRight className="h-4 w-4" />
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-medium">{description}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(date).toLocaleString()}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-medium">{tx.description}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {new Date(tx.createdAt).toLocaleString()}
-                      </p>
-                    </div>
-                  </div>
-                  <p className={`font-semibold ${tx.type === 'credit' ? 'text-green-600' : 'text-red-600'}`}>
-                    {tx.type === 'credit' ? '+' : '-'}₹{tx.amount}
-                  </p>
-                </motion.div>
-              ))}
+                    <p className={`font-semibold ${isCredit ? 'text-green-600' : 'text-red-600'}`}>
+                      {isCredit ? '+' : '-'}{amount} Coins
+                    </p>
+                  </motion.div>
+                );
+              })}
             </div>
           ) : (
             <EmptyState

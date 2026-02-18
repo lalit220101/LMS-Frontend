@@ -8,13 +8,13 @@ export interface Wallet {
   updatedAt: string;
 }
 
-export type TransactionType = 
-  | 'credit' 
-  | 'debit' 
-  | 'refund' 
-  | 'cashback' 
-  | 'referral' 
-  | 'coins_earned' 
+export type TransactionType =
+  | 'credit'
+  | 'debit'
+  | 'refund'
+  | 'cashback'
+  | 'referral'
+  | 'coins_earned'
   | 'coins_used';
 
 export interface WalletTransaction {
@@ -42,10 +42,14 @@ export interface Referral {
 }
 
 export interface ReferralStats {
-  totalReferred: number;
-  successfulReferrals: number;
-  pendingReferrals: number;
-  totalEarnings: number;
-  referralCode: string;
-  referralLink: string;
+  customerReferralCode: string | null;
+  referredBy: string | null;
+  hasAppliedReferral: boolean;
+  canApplyReferral: boolean;
+  // Optional for now as backend doesn't return them yet
+  totalReferred?: number;
+  successfulReferrals?: number;
+  pendingReferrals?: number;
+  totalEarnings?: number;
+  referralLink?: string;
 }
