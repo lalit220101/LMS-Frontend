@@ -13,8 +13,6 @@ import {
   Rocket,
   BookOpen,
   Calendar,
-  Trophy,
-  MessageSquare,
   CalendarDays,
   Share2,
   Wallet,
