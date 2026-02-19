@@ -1,7 +1,6 @@
 import { motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
-import { Wallet, ArrowUpRight, ArrowDownLeft, Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Wallet, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageHeader, EmptyState } from '@/components/common';
@@ -48,12 +47,7 @@ const WalletPage = () => {
       <PageHeader
         title="Wallet"
         description="Manage your wallet and transactions"
-      >
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Money
-        </Button>
-      </PageHeader>
+      />
 
       {/* Balance Card */}
       <motion.div
