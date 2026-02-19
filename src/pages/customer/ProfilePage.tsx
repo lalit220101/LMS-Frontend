@@ -51,13 +51,12 @@ const ProfilePage = () => {
     queryFn: async () => {
       try {
         const response = await customerService.getProfile();
-        console.log('Profile Response:', response);
+        console.log('Raw Profile Response:', response);
         // Handle various response structures
         const payload = (response as any).payload || response;
-        if (Array.isArray(payload)) {
-          return payload[0] ?? null;
-        }
-        return payload ?? null;
+        const finalData = Array.isArray(payload) ? payload[0] : payload;
+        console.log('Processed Profile Data:', finalData);
+        return finalData ?? null;
       } catch (error) {
         console.error('Profile fetch error:', error);
         return null;
@@ -67,26 +66,31 @@ const ProfilePage = () => {
 
   const displayData = (profile || customer) as any;
 
-  const getDefaultValues = (data: any): ProfileFormData => ({
-    firstName: data?.FirstName || data?.firstName || '',
-    middleName: data?.MiddleName || data?.middleName || '',
-    lastName: data?.LastName || data?.lastName || '',
-    email: data?.Email || data?.email || '',
-    phone: data?.Mobile ? String(data.Mobile) : (data?.phone || ''),
-    designation: data?.Designation || data?.designation || '',
-    dob: data?.DOB ? new Date(data.DOB).toISOString().split('T')[0] : (data?.dob ? new Date(data.dob).toISOString().split('T')[0] : ''),
-    gender: data?.Gender || data?.gender || '',
-    linkedinUrl: data?.LinkedinUrl || data?.linkedinUrl || '',
-    githubUrl: data?.GithubUrl || data?.githubUrl || '',
-    portfolio: data?.Portfolio || data?.portfolio || '',
-    currentCompany: data?.CurrentCompany || data?.currentCompany || '',
-    yearOfExperience: (data?.YearOfExperience ?? data?.yearOfExperience) || undefined,
-    expectedSalary: (data?.ExpectedSalary ?? data?.expectedSalary) || undefined,
-    noticePeriod: (data?.NoticePeriod ?? data?.noticePeriod) || undefined,
-    skills: data?.Skills || data?.skills || '',
-    education: data?.Education || data?.education || '',
-    yearOfPassing: data?.YearOfPassing || data?.yearOfPassing || '',
-  });
+  const getDefaultValues = (data: any): ProfileFormData => {
+    // Safety check if data is still an array
+    const sourceData = Array.isArray(data) ? data[0] : data;
+
+    return {
+      firstName: sourceData?.FirstName || sourceData?.firstName || '',
+      middleName: sourceData?.MiddleName || sourceData?.middleName || '',
+      lastName: sourceData?.LastName || sourceData?.lastName || '',
+      email: sourceData?.Email || sourceData?.email || '',
+      phone: sourceData?.Mobile ? String(sourceData.Mobile) : (sourceData?.phone || ''),
+      designation: sourceData?.Designation || sourceData?.designation || '',
+      dob: sourceData?.DOB ? new Date(sourceData.DOB).toISOString().split('T')[0] : (sourceData?.dob ? new Date(sourceData.dob).toISOString().split('T')[0] : ''),
+      gender: sourceData?.Gender || sourceData?.gender || '',
+      linkedinUrl: sourceData?.LinkedinUrl || sourceData?.linkedinUrl || '',
+      githubUrl: sourceData?.GithubUrl || sourceData?.githubUrl || '',
+      portfolio: sourceData?.Portfolio || sourceData?.portfolio || '',
+      currentCompany: sourceData?.CurrentCompany || sourceData?.currentCompany || '',
+      yearOfExperience: (sourceData?.YearOfExperience ?? sourceData?.yearOfExperience) || undefined,
+      expectedSalary: (sourceData?.ExpectedSalary ?? sourceData?.expectedSalary) || undefined,
+      noticePeriod: (sourceData?.NoticePeriod ?? sourceData?.noticePeriod) || undefined,
+      skills: sourceData?.Skills || sourceData?.skills || '',
+      education: sourceData?.Education || sourceData?.education || '',
+      yearOfPassing: sourceData?.YearOfPassing || sourceData?.yearOfPassing || '',
+    };
+  };
 
   const {
     register,
@@ -101,10 +105,10 @@ const ProfilePage = () => {
   // Update form values when data loads
   useEffect(() => {
     if (displayData) {
-      // Logic to preserve existing name if full data is missing but partial data exists could be added here
-      // But for now, we trust displayData (which prefers profile over customer)
-      console.log('Resetting form with data:', displayData);
-      reset(getDefaultValues(displayData));
+      console.log('Updating form with displayData:', displayData);
+      const defaults = getDefaultValues(displayData);
+      console.log('Formatted Defaults:', defaults);
+      reset(defaults);
     }
   }, [displayData, reset]);
 
