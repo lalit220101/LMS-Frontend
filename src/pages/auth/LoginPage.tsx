@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useForm } from 'react-hook-form';
@@ -14,7 +14,7 @@ import { authService } from '@/api';
 import { ROUTES } from '@/routes';
 import { toast } from 'sonner';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getAuthConfig, isBothAuthMethodsEnabled } from '@/config/auth.config';
+import { getAuthConfig } from '@/config/auth.config';
 
 const loginSchema = z.object({
   phone: z.string().optional(),
@@ -37,10 +37,19 @@ const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   // Get auth configuration from environment
-  const authConfig = getAuthConfig();
-  const showTabs = isBothAuthMethodsEnabled();
+  const authConfig = useMemo(() => getAuthConfig(), []);
+  const showTabs = authConfig.enablePhone && authConfig.enableEmail;
 
   const [authMethod, setAuthMethod] = useState<'phone' | 'email'>(authConfig.defaultMethod);
+
+  // Synchronize authMethod if config forces a change or if current method is disabled
+  useEffect(() => {
+    if (authMethod === 'phone' && !authConfig.enablePhone) {
+      setAuthMethod('email');
+    } else if (authMethod === 'email' && !authConfig.enableEmail) {
+      setAuthMethod('phone');
+    }
+  }, [authConfig, authMethod]);
   const countryCode = '91'; // India
 
   const {

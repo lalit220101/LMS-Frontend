@@ -15,37 +15,43 @@ export interface AuthConfig {
  * Get authentication configuration from environment variables
  */
 export const getAuthConfig = (): AuthConfig => {
-    const enablePhone = import.meta.env.VITE_AUTH_ENABLE_PHONE === 'true';
-    const enableEmail = import.meta.env.VITE_AUTH_ENABLE_EMAIL === 'true';
-    const defaultMethod = (import.meta.env.VITE_AUTH_DEFAULT_METHOD || 'phone') as AuthMethod;
+    const rawEnablePhone = import.meta.env.VITE_AUTH_ENABLE_PHONE;
+    const rawEnableEmail = import.meta.env.VITE_AUTH_ENABLE_EMAIL;
+    const rawDefaultMethod = import.meta.env.VITE_AUTH_DEFAULT_METHOD;
+
+    const enablePhone = rawEnablePhone === 'true';
+    const enableEmail = rawEnableEmail === 'true';
+    let defaultMethod = (rawDefaultMethod || 'phone') as AuthMethod;
+
+    // Log the configuration for debugging
+    // console.log('🔐 Auth Config:', {
+    //     enablePhone,
+    //     enableEmail,
+    //     defaultMethod,
+    //     raw: { rawEnablePhone, rawEnableEmail, rawDefaultMethod }
+    // });
 
     // Validate: At least one method must be enabled
     if (!enablePhone && !enableEmail) {
-        console.warn('⚠️ No authentication method enabled. Defaulting to phone authentication.');
+        console.warn('⚠️ No authentication method enabled. Defaulting to email authentication.');
         return {
-            enablePhone: true,
-            enableEmail: false,
-            defaultMethod: 'phone',
+            enablePhone: false,
+            enableEmail: true,
+            defaultMethod: 'email',
         };
     }
 
     // Validate: Default method must be enabled
     if (defaultMethod === 'phone' && !enablePhone) {
-        console.warn('⚠️ Default auth method is phone but phone auth is disabled. Switching to email.');
-        return {
-            enablePhone,
-            enableEmail,
-            defaultMethod: 'email',
-        };
-    }
-
-    if (defaultMethod === 'email' && !enableEmail) {
-        console.warn('⚠️ Default auth method is email but email auth is disabled. Switching to phone.');
-        return {
-            enablePhone,
-            enableEmail,
-            defaultMethod: 'phone',
-        };
+        if (enableEmail) {
+            console.log('⚠️ Phone auth disabled, switching default to email.');
+            defaultMethod = 'email';
+        }
+    } else if (defaultMethod === 'email' && !enableEmail) {
+        if (enablePhone) {
+            console.log('⚠️ Email auth disabled, switching default to phone.');
+            defaultMethod = 'phone';
+        }
     }
 
     return {
