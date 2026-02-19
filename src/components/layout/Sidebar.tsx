@@ -58,13 +58,13 @@ const mainNavItems: NavItem[] = [
   { title: 'Schedule', href: ROUTES.CUSTOMER.SCHEDULE, icon: Calendar },
   { title: 'Resources', href: ROUTES.CUSTOMER.RESOURCES, icon: FolderOpen },
   // { title: 'Doubts', href: ROUTES.CUSTOMER.DOUBTS, icon: HelpCircle },
-  { title: 'Leaderboard', href: ROUTES.CUSTOMER.LEADERBOARD, icon: Trophy },
+  // { title: 'Leaderboard', href: ROUTES.CUSTOMER.LEADERBOARD, icon: Trophy },
   { title: 'Certificates', href: ROUTES.CUSTOMER.CERTIFICATES, icon: Award },
 ];
 
 const secondaryNavItems: NavItem[] = [
   { title: 'Jobs', href: ROUTES.CUSTOMER.JOBS, icon: Briefcase },
-  { title: 'Community', href: ROUTES.CUSTOMER.COMMUNITY, icon: MessageSquare },
+  // { title: 'Community', href: ROUTES.CUSTOMER.COMMUNITY, icon: MessageSquare },
   { title: 'Events', href: ROUTES.CUSTOMER.EVENTS, icon: CalendarDays },
   { title: 'Referrals', href: ROUTES.CUSTOMER.REFERRALS, icon: Share2 },
 ];
