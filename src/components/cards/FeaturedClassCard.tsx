@@ -54,23 +54,7 @@ export const FeaturedClassCard = ({ classData, className }: FeaturedClassCardPro
         }
     };
 
-    // Get button props
-    const getButtonProps = () => {
-        if (classData.status === 'JOIN') {
-            return {
-                text: 'Join Class Now',
-                className: 'bg-white text-blue-600 hover:bg-blue-50',
-                icon: <ExternalLink className="ml-2 h-5 w-5" />
-            };
-        }
-        return {
-            text: 'View Details',
-            className: 'bg-white text-orange-600 hover:bg-orange-50',
-            icon: <ExternalLink className="ml-2 h-5 w-5" />
-        };
-    };
 
-    const buttonProps = getButtonProps();
 
     return (
         <motion.div
@@ -135,17 +119,41 @@ export const FeaturedClassCard = ({ classData, className }: FeaturedClassCardPro
                                     </div>
                                 </div>
 
-                                <div className="flex gap-3">
+                                <div className="flex flex-wrap gap-3">
                                     <Button
                                         size="lg"
-                                        className={cn('text-lg px-6 py-6', buttonProps.className)}
+                                        className={cn('text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all duration-300 font-bold',
+                                            classData.status === 'JOIN'
+                                                ? 'bg-white text-red-600 hover:bg-white/90 scale-105'
+                                                : 'bg-white text-orange-600 hover:bg-white/90'
+                                        )}
                                         asChild
                                     >
-                                        <Link to={classUrl}>
-                                            {buttonProps.text}
-                                            {buttonProps.icon}
-                                        </Link>
+                                        {classData.status === 'JOIN' && classData.meetingUrl ? (
+                                            <a href={classData.meetingUrl} target="_blank" rel="noopener noreferrer">
+                                                Join Now
+                                                <ExternalLink className="ml-2 h-5 w-5" />
+                                            </a>
+                                        ) : (
+                                            <Link to={classUrl}>
+                                                {classData.status === 'JOIN' ? 'Join Now' : 'View Details'}
+                                                <ExternalLink className="ml-2 h-5 w-5" />
+                                            </Link>
+                                        )}
                                     </Button>
+
+                                    {classData.status === 'JOIN' && (
+                                        <Button
+                                            size="lg"
+                                            variant="outline"
+                                            className="text-lg px-8 py-6 border-white/40 text-white hover:bg-white/10 backdrop-blur-sm"
+                                            asChild
+                                        >
+                                            <Link to={classUrl}>
+                                                View Details
+                                            </Link>
+                                        </Button>
+                                    )}
                                 </div>
                             </div>
                         </div>
