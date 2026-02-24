@@ -15,7 +15,16 @@ export const ProtectedRoute = ({
   redirectTo = ROUTES.AUTH.LOGIN,
 }: ProtectedRouteProps) => {
   const location = useLocation();
-  const { isAuthenticated, role } = useAuthStore();
+  const { isAuthenticated, role, isLoading } = useAuthStore();
+
+  // Show loading state while auth is being initialized
+  if (isLoading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      </div>
+    );
+  }
 
   // Not authenticated - redirect to login
   if (!isAuthenticated) {
@@ -39,7 +48,16 @@ export const GuestRoute = ({
   children,
   redirectTo = ROUTES.CUSTOMER.DASHBOARD,
 }: GuestRouteProps) => {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, isLoading } = useAuthStore();
+
+  // Show loading state while auth is being initialized
+  if (isLoading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      </div>
+    );
+  }
 
   // If authenticated, redirect away from auth pages
   if (isAuthenticated) {

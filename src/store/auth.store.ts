@@ -120,6 +120,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       initialize: async () => {
+        set({ isLoading: true });
         try {
           const [token, custId, authInfo, authSource, universityContext] = await Promise.all([
             getAuthCookie('AUTH_TOKEN'),
@@ -164,6 +165,8 @@ export const useAuthStore = create<AuthState>()(
           console.error('Failed to initialize auth from cookies:', error);
           // Clear corrupted cookies
           await clearAuthCookies();
+        } finally {
+          set({ isLoading: false });
         }
       },
     })

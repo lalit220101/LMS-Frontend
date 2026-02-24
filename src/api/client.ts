@@ -83,7 +83,7 @@ apiClient.interceptors.request.use(
       const method = config.method?.toUpperCase() || 'GET';
       // Build the actual URL the backend will see (without /api prefix)
       const actualPath = config.url || '';
-      
+
       // Build full URL including query parameters for signature
       let fullUrl = `${API_ACTUAL_URL}${actualPath}`;
       if (config.params) {
@@ -95,7 +95,7 @@ apiClient.interceptors.request.use(
         });
         fullUrl = url.toString();
       }
-      
+
       const authorization = (authToken && !isAuthEndpoint) ? authToken : '';
 
       try {
@@ -106,11 +106,11 @@ apiClient.interceptors.request.use(
           authorization,
           apiSecret: API_SECRET,
         });
-        
+
         config.headers['x-api-key'] = API_KEY;
         config.headers['x-nounce'] = nounce;
         config.headers['x-signature'] = signature;
-        
+
         if (DEBUG_API) {
           console.log('🔐 Request Signature Details:', {
             method,
@@ -129,7 +129,7 @@ apiClient.interceptors.request.use(
         console.error('Failed to generate request signature:', error);
       }
     }
-    
+
     return config;
   },
   (error) => Promise.reject(error)
@@ -145,22 +145,26 @@ apiClient.interceptors.response.use(
   async (error: AxiosError) => {
     // Log error response
     logApiError(error.config?.method || 'GET', error.config?.url || '', error);
-    
+
     if (error.response?.status === 401) {
-      // Clear auth cookies and redirect to login
       console.warn('🔒 Unauthorized - Clearing auth and redirecting to login');
-      
-      // Dynamically import clearAuthCookies to avoid circular dependency
-      const { clearAuthCookies } = await import('@/utils/cookies');
-      await clearAuthCookies();
-      
-      // Only redirect if not already on auth pages
-      if (!window.location.pathname.startsWith('/login') && 
-          !window.location.pathname.startsWith('/verify-user')) {
+
+      // Reset both cookies and in-memory Zustand state atomically.
+      // logout() calls clearAuthCookies() internally, so ProtectedRoute
+      // will immediately see isAuthenticated: false and trigger a redirect.
+      const { useAuthStore } = await import('@/store/auth.store');
+      await useAuthStore.getState().logout();
+
+      // Only redirect if not already on an auth page
+      if (
+        !window.location.pathname.startsWith('/login') &&
+        !window.location.pathname.startsWith('/verify-user') &&
+        !window.location.pathname.startsWith('/otp')
+      ) {
         window.location.href = '/login';
       }
     }
-    
+
     return Promise.reject(error);
   }
 );
