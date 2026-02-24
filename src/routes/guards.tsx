@@ -1,7 +1,7 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store';
 import { ROUTES } from './paths';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -15,7 +15,19 @@ export const ProtectedRoute = ({
   redirectTo = ROUTES.AUTH.LOGIN,
 }: ProtectedRouteProps) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { isAuthenticated, role, isLoading } = useAuthStore();
+
+  // Listen for 401 unauthorized events from the Axios interceptor.
+  // Using navigate() here (instead of window.location.href) prevents a full
+  // page reload, which would re-run initialize() and re-authenticate from cookies.
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      navigate(redirectTo, { state: { from: location }, replace: true });
+    };
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('auth:unauthorized', handleUnauthorized);
+  }, [navigate, redirectTo, location]);
 
   // Show loading state while auth is being initialized
   if (isLoading) {

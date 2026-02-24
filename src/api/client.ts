@@ -149,19 +149,19 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401) {
       console.warn('🔒 Unauthorized - Clearing auth and redirecting to login');
 
-      // Reset both cookies and in-memory Zustand state atomically.
-      // logout() calls clearAuthCookies() internally, so ProtectedRoute
-      // will immediately see isAuthenticated: false and trigger a redirect.
+      // Clear auth state (cookies + Zustand store)
       const { useAuthStore } = await import('@/store/auth.store');
       await useAuthStore.getState().logout();
 
-      // Only redirect if not already on an auth page
+      // Only redirect if not already on an auth page.
+      // Dispatch a custom event so ProtectedRoute can use React Router's
+      // navigate (avoiding a full page reload that would re-run initialize())
       if (
         !window.location.pathname.startsWith('/login') &&
         !window.location.pathname.startsWith('/verify-user') &&
         !window.location.pathname.startsWith('/otp')
       ) {
-        window.location.href = '/login';
+        window.dispatchEvent(new CustomEvent('auth:unauthorized'));
       }
     }
 
