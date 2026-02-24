@@ -92,17 +92,10 @@ export const authService = {
         otpCode: otp,
       });
 
-      // Check for successful verification
-      if (response.data?.message === 'OTP verified successfully') {
-        return {
-          success: true,
-          payload: response.data,
-        };
-      }
-
+      // Any 2xx response (no throw) means OTP is valid
       return {
-        success: false,
-        errorMessage: response.data?.message || 'OTP verification failed',
+        success: true,
+        payload: response.data,
       };
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -124,31 +117,34 @@ export const authService = {
    * Returns: { CustId: bigint, Bearer: string } directly (not wrapped)
    */
   async authenticateCustomer(callingCode: string, mobile: string): Promise<ApiResponse<CustomerLoginResponse>> {
-    const payload: CustomerLoginPayload = {
-      CallingCode: parseInt(callingCode), // Convert to number
-      Mobile: mobile,
-    };
+    try {
+      const payload: CustomerLoginPayload = {
+        CallingCode: parseInt(callingCode),
+        Mobile: mobile,
+      };
 
-    const response = await apiClient.post<CustomerLoginResponse>(
-      API_ENDPOINTS.AUTH.CUSTOMER_LOGIN,
-      payload
-    );
+      const response = await apiClient.post<CustomerLoginResponse>(
+        API_ENDPOINTS.AUTH.CUSTOMER_LOGIN,
+        payload
+      );
 
-    // Check if response has the expected fields
-    if (!response.data || typeof response.data !== 'object') {
+      if (!response.data || typeof response.data !== 'object') {
+        return {
+          success: false,
+          errorMessage: 'Invalid response from server',
+        };
+      }
+
+      return {
+        success: true,
+        payload: response.data,
+      };
+    } catch (error: any) {
       return {
         success: false,
-        errorMessage: 'Invalid response from server',
+        errorMessage: error.response?.data?.message || 'Authentication failed',
       };
     }
-
-    // The response is the auth data directly
-    const authData = response.data;
-
-    return {
-      success: true,
-      payload: authData,
-    };
   },
 
   /**

@@ -106,25 +106,19 @@ const OtpPage = () => {
     setIsVerifying(true);
 
     try {
-      // For development mode, skip OTP verification
-      if (import.meta.env.DEV && import.meta.env.VITE_SKIP_OTP === 'true') {
-        await fetchAuthTokens();
-        return;
-      }
-
-      // Determine which verification method to use based on auth method
+      // Determine which verification method to use
       let verifyResponse;
 
       if (email) {
-        // Email OTP verification
+        // Email OTP verification via backend
         verifyResponse = await authService.verifyEmailOTP(email, otpValue);
       } else {
-        // Phone OTP verification
+        // Phone OTP verification via external API
         verifyResponse = await authService.verifyOTP(countryCode, phone, otpValue);
       }
 
       if (verifyResponse.success) {
-        // Step 2: After OTP verified, authenticate with backend
+        // OTP verified — now authenticate with backend and fetch user info
         await fetchAuthTokens();
       } else {
         toast.error(verifyResponse.errorMessage || 'OTP verification failed');
@@ -140,6 +134,7 @@ const OtpPage = () => {
       setIsVerifying(false);
     }
   };
+
 
   const fetchAuthTokens = async () => {
     setIsLoading(true);
