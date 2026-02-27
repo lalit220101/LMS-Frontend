@@ -14,7 +14,7 @@ interface FeaturedClassCardProps {
     className?: string;
 }
 
-const DEFAULT_THUMBNAIL = "https://firebasestorage.googleapis.com/v0/b/acceleratorx-lms.firebasestorage.app/o/class-recordings%2F1768452805123_thumbnail_AcceleratorX_Thumbnail.jpeg?alt=media&token=03672b60-0d01-434d-af1a-e00781fc4fcb";
+const DEFAULT_THUMBNAIL = "https://firebasestorage.googleapis.com/v0/b/acceleratorx-lms.firebasestorage.app/o/class-notes%2F1771409259648_thumbnail_AcceleratorX_Thumbnail.jpeg?alt=media&token=d95d0d23-6edd-4700-a186-64f89e86d920";
 
 export const FeaturedClassCard = ({ classData, className }: FeaturedClassCardProps) => {
     const classUrl = generateRoute(ROUTES.CUSTOMER.CLASS_DETAIL, { classId: classData.id });
