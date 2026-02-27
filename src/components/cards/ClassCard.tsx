@@ -14,7 +14,7 @@ interface ClassCardProps {
   className?: string;
 }
 
-const DEFAULT_THUMBNAIL = "https://firebasestorage.googleapis.com/v0/b/acceleratorx-lms.firebasestorage.app/o/class-notes%2F1771409259648_thumbnail_AcceleratorX_Thumbnail.jpeg?alt=media&token=d95d0d23-6edd-4700-a186-64f89e86d920";
+const DEFAULT_THUMBNAIL = "/default-img.jpeg";
 
 import { format, parseISO, isValid } from 'date-fns';
 

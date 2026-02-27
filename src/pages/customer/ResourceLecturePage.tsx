@@ -22,7 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
-const DEFAULT_THUMBNAIL = "https://firebasestorage.googleapis.com/v0/b/acceleratorx-lms.firebasestorage.app/o/class-notes%2F1771409259648_thumbnail_AcceleratorX_Thumbnail.jpeg?alt=media&token=d95d0d23-6edd-4700-a186-64f89e86d920";
+const DEFAULT_THUMBNAIL = "/default-img.jpeg";
 
 const ResourceLecturePage = () => {
   const { resourceId } = useParams<{ resourceId: string }>();
