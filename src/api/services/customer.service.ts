@@ -2,7 +2,7 @@ import { apiClient } from '../client';
 import type { ApiResponse } from '../client';
 import { API_ENDPOINTS } from '../endpoints';
 import { useAuthStore } from '@/store';
-import type { Customer, DashboardStats, Enrollment } from '@/types';
+import type { AttendanceStats, Customer, DashboardStats, Enrollment } from '@/types';
 
 // Helper to get custId from auth store
 const getCustId = (): string => {
@@ -71,6 +71,14 @@ export const customerService = {
   async getProfilePicture(): Promise<ApiResponse<{ url: string }>> {
     const custId = getCustId();
     const response = await apiClient.get(API_ENDPOINTS.CUSTOMER.PROFILE_PICTURE(custId));
+    return response.data;
+  },
+  // GET /Customer/Attendance/:CustId
+  async getAttendance(batchId?: string | null): Promise<AttendanceStats> {
+    const custId = getCustId();
+    const response = await apiClient.get(API_ENDPOINTS.CUSTOMER.ATTENDANCE(custId), {
+      params: batchId ? { BatchId: batchId } : {},
+    });
     return response.data;
   },
 };

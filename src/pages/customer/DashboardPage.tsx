@@ -6,10 +6,12 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { StatCard, FeaturedClassCard } from '@/components/cards';
+import { cn } from '@/lib/utils';
+import { FeaturedClassCard } from '@/components/cards';
 import { PageHeader, EmptyState, ProgressBar } from '@/components/common';
 import { useAuthStore, useBatchStore } from '@/store';
 import { customerService, classesService } from '@/api';
+import { useAttendance } from '@/hooks/useAttendance';
 import type { Class } from '@/types';
 import { ROUTES } from '@/routes';
 
@@ -79,6 +81,9 @@ const DashboardPage = () => {
     },
     enabled: !!selectedBatchId,
   });
+
+  // Fetch detailed attendance stats
+  const { data: attendanceData } = useAttendance(selectedBatchId);
 
   // Calculate progress percentages from batch progress (fallback to statsData if not available)
   const courseProgress = batchProgress
@@ -278,28 +283,98 @@ const DashboardPage = () => {
         ) : (
           <>
             <motion.div
+              className="col-span-full lg:col-span-2"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0 }}
             >
-              <StatCard
-                title="Class Attendance"
-                value={`${batchProgress?.completedClasses ?? statsData?.classesAttended ?? 0} / ${batchProgress?.totalClasses ?? statsData?.totalClasses ?? 0}`}
-                icon={Calendar}
-                className="p-6"
-              />
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-            >
-              <StatCard
-                title="Upcoming Classes"
-                value={batchProgress?.upcomingClasses ?? 0}
-                icon={Clock}
-                className="p-6"
-              />
+              <Card className="overflow-hidden border-none bg-linear-to-br from-card to-card/50 shadow-lg">
+                <CardContent className="p-6">
+                  <div className="flex flex-col md:flex-row items-center gap-8">
+                    {/* Left: Circular Progress */}
+                    <div className="relative flex flex-col items-center justify-center">
+                      <div className="relative h-32 w-32">
+                        <svg className="h-full w-full -rotate-90 transform" viewBox="0 0 100 100">
+                          <circle
+                            className="text-muted/20"
+                            strokeWidth="8"
+                            stroke="currentColor"
+                            fill="transparent"
+                            r="42"
+                            cx="50"
+                            cy="50"
+                          />
+                          <motion.circle
+                            className={cn(
+                              (attendanceData?.attendancePercentage ?? 0) < 75 ? "text-red-500" :
+                                (attendanceData?.attendancePercentage ?? 0) < 85 ? "text-orange-500" : "text-emerald-500"
+                            )}
+                            strokeWidth="8"
+                            strokeDasharray={264}
+                            initial={{ strokeDashoffset: 264 }}
+                            animate={{ strokeDashoffset: 264 - (264 * (attendanceData?.attendancePercentage ?? 0)) / 100 }}
+                            transition={{ duration: 1, ease: "easeOut" }}
+                            strokeLinecap="round"
+                            stroke="currentColor"
+                            fill="transparent"
+                            r="42"
+                            cx="50"
+                            cy="50"
+                          />
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                          <span className={cn(
+                            "text-2xl font-bold tracking-tight",
+                            (attendanceData?.attendancePercentage ?? 0) < 75 ? "text-red-500" :
+                              (attendanceData?.attendancePercentage ?? 0) < 85 ? "text-orange-500" : "text-emerald-500"
+                          )}>
+                            {attendanceData?.attendancePercentage ?? 0}%
+                          </span>
+                          <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+                            Attendance
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right: Stats Grid */}
+                    <div className="flex-1 grid grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5 uppercase tracking-wider">
+                          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          Present
+                        </p>
+                        <p className="text-2xl font-bold">{attendanceData?.present ?? 0}</p>
+                        <p className="text-[10px] text-muted-foreground uppercase">Classes attended</p>
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5 uppercase tracking-wider">
+                          <div className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                          Absent
+                        </p>
+                        <p className="text-2xl font-bold">{attendanceData?.absent ?? 0}</p>
+                        <p className="text-[10px] text-muted-foreground uppercase">Classes missed</p>
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5 uppercase tracking-wider">
+                          <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                          Completed
+                        </p>
+                        <p className="text-2xl font-bold">{attendanceData?.totalClasses ?? 0}</p>
+                        <p className="text-[10px] text-muted-foreground uppercase">Classes finished</p>
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5 uppercase tracking-wider">
+                          <div className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                          Upcoming
+                        </p>
+                        <p className="text-2xl font-bold text-orange-500">{batchProgress?.upcomingClasses ?? 0}</p>
+                        <p className="text-[10px] text-muted-foreground uppercase">Scheduled classes</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </motion.div>
             {/* Learning Progress */}
 
@@ -317,9 +392,9 @@ const DashboardPage = () => {
                   <div className="space-y-4">
                     <div>
                       <div className="flex justify-between text-sm mb-2">
-                        <span>Course Completion</span>
+                        <span>Classes Completed / Total</span>
                         <span className="text-muted-foreground">
-                          {courseProgress}%
+                          {batchProgress?.completedClasses ?? 0} / {batchProgress?.totalClasses ?? 0} ({courseProgress}%)
                         </span>
                       </div>
                       <ProgressBar value={courseProgress} />
