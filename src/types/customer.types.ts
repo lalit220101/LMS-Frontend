@@ -79,9 +79,3 @@ export interface Enrollment {
   progress: number;
   status: 'active' | 'expired' | 'completed';
 }
-export interface AttendanceStats {
-  totalClasses: number;
-  present: number;
-  absent: number;
-  attendancePercentage: number;
-}
