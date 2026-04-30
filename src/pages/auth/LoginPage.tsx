@@ -72,7 +72,10 @@ const LoginPage = () => {
         const response = await authService.sendOTP('91', phone);
         if (response.success) {
           toast.success('OTP sent to your WhatsApp!');
-          navigate(`${ROUTES.AUTH.OTP}?${new URLSearchParams({ m: btoa(phone), cd: btoa('91') })}`);
+          const requestId = response.payload?.requestId;
+          const params: Record<string, string> = { m: btoa(phone), cd: btoa('91') };
+          if (requestId) params.rid = btoa(requestId);
+          navigate(`${ROUTES.AUTH.OTP}?${new URLSearchParams(params)}`);
         } else {
           toast.error(response.errorMessage || 'Failed to send OTP');
         }

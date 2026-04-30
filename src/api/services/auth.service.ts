@@ -55,7 +55,7 @@ export const authService = {
    * Step 1: Send OTP to phone number
    * External API: POST https://dev-api.acceleratorx.org/api/otp/send
    */
-  async sendOTP(countryCode: string, phone: string): Promise<ApiResponse<{ message: string }>> {
+  async sendOTP(countryCode: string, phone: string): Promise<ApiResponse<{ message: string; requestId?: string }>> {
 
     try {
       const response = await axios.post(`${OTP_API_URL}/send`, {
@@ -84,12 +84,13 @@ export const authService = {
    * Step 2: Verify OTP
    * External API: POST https://dev-api.acceleratorx.org/api/otp/verify
    */
-  async verifyOTP(countryCode: string, phone: string, otp: string): Promise<ApiResponse<{ message: string }>> {
+  async verifyOTP(countryCode: string, phone: string, otp: string, requestId?: string): Promise<ApiResponse<{ message: string }>> {
 
     try {
       const response = await axios.post(`${OTP_API_URL}/verify`, {
         phoneNumber: countryCode + phone,
         otpCode: otp,
+        ...(requestId ? { requestId } : {}),
       });
 
       // Any 2xx response (no throw) means OTP is valid

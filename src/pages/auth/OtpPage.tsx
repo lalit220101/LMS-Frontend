@@ -23,16 +23,19 @@ const OtpPage = () => {
   const encodedCountryCode = searchParams.get('cd');
   const encodedUniversityCode = searchParams.get('uc'); // University code for university login
   const encodedEmail = searchParams.get('e');
+  const encodedRequestId = searchParams.get('rid');
 
   const phone = encodedPhone ? atob(encodedPhone) : '';
   const countryCode = encodedCountryCode ? atob(encodedCountryCode) : '91';
   const universityCode = encodedUniversityCode ? atob(encodedUniversityCode) : null;
   const email = encodedEmail ? atob(encodedEmail) : '';
+  const initialRequestId = encodedRequestId ? atob(encodedRequestId) : '';
 
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [isLoading, setIsLoading] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [resendTimer, setResendTimer] = useState(RESEND_TIMER_SECONDS);
+  const [requestId, setRequestId] = useState<string>(initialRequestId);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   // Redirect if no phone number and no email in URL
@@ -113,8 +116,8 @@ const OtpPage = () => {
         // Email OTP verification via backend
         verifyResponse = await authService.verifyEmailOTP(email, otpValue);
       } else {
-        // Phone OTP verification via external API
-        verifyResponse = await authService.verifyOTP(countryCode, phone, otpValue);
+        // Phone OTP verification via external API (with Maxxcom requestId if available)
+        verifyResponse = await authService.verifyOTP(countryCode, phone, otpValue, requestId || undefined);
       }
 
       if (verifyResponse.success) {
@@ -284,6 +287,9 @@ const OtpPage = () => {
       } else {
         // Resend OTP to phone
         response = await authService.sendOTP(countryCode, phone);
+        if (response.success && (response.payload as any)?.requestId) {
+          setRequestId((response.payload as any).requestId);
+        }
       }
 
       if (response.success) {
